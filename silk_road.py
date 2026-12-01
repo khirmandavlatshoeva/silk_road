@@ -12,7 +12,7 @@ BASE_PRICES = {
     "Samarkand": {"silk": 90, "tea": 35, "spices": 50, "felt": 45}
 }
 
-MAX_DAYS = 30
+MAX_DAYS = 20
 CARGO_LIMIT = 20
 
 
