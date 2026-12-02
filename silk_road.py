@@ -1,20 +1,18 @@
-
 import random
 
-
-TOWNS = ["Kashgar", "Tash Rabat", "Naryn", "Osh", "Samarkand"]
+TOWNS = ["Dushanbe", "Hisor", "Vakhsh", "Rushan", "Khorog", "Murghab"]
 
 BASE_PRICES = {
-    "Kashgar": {"silk": 40, "tea": 15, "spices": 60, "felt": 35},
-    "Tash Rabat": {"silk": 55, "tea": 20, "spices": 70, "felt": 25},
-    "Naryn": {"silk": 65, "tea": 25, "spices": 80, "felt": 15},
-    "Osh": {"silk": 75, "tea": 30, "spices": 65, "felt": 30},
-    "Samarkand": {"silk": 90, "tea": 35, "spices": 50, "felt": 45}
+    "Dushanbe": {"apples": 12, "yak_meat": 80, "cotton": 8, "qurut": 31},
+    "Hisor": {"apples": 9, "yak_meat": 75, "cotton": 7, "qurut": 27},
+    "Vakhsh": {"apples": 8, "yak_meat": 78, "cotton": 5, "qurut": 26},
+    "Rushan": {"apples": 7, "yak_meat": 85, "cotton": 9, "qurut": 28},
+    "Khorog": {"apples": 14, "yak_meat": 90, "cotton": 10, "qurut": 29},
+    "Murghab": {"apples": 16, "yak_meat": 55, "cotton": 11, "qurut": 22},
 }
 
-MAX_DAYS = 20
+MAX_DAYS = 30
 CARGO_LIMIT = 20
-
 
 
 def new_player(name):
@@ -22,20 +20,19 @@ def new_player(name):
         "name": name,
         "coins": 500,
         "day": 1,
-        "town": "Naryn",
+        "town": "Dushanbe",
         "cargo": {
-            "silk": 0,
-            "tea": 0,
-            "spices": 0,
-            "felt": 0
-        }
+            "apples": 0,
+            "yak_meat": 0,
+            "cotton": 0,
+            "qurut": 0
+        },
     }
-
 
 
 def show_status(player):
     print(f"\n--- Day {player['day']} of {MAX_DAYS} | {player['town']} ---")
-    print(f"Coins: {player['coins']}")
+    print(f"Coins: {player['coins']} TJS")
 
     used = sum(player["cargo"].values())
 
@@ -47,25 +44,23 @@ def show_status(player):
     print()
 
 
-
 def main():
-
     print("=" * 40)
-    print("          SILK ROAD TRADER")
+    print("       TAJIKISTAN TRADER")
+    print("  A Trading Journey Across Tajikistan")
     print("=" * 40)
 
     name = input("What is your name, merchant? ")
 
     player = new_player(name)
 
-    print(f"Welcome, {name}! You start in Naryn with {player['coins']} coins.")
+    print(f"Welcome, {name}! You start in Dushanbe with {player['coins']} TJS.")
 
-    # Main game loop
     while player["day"] <= MAX_DAYS:
 
         show_status(player)
 
-        print("1. Market 2. Buy 3. Sell 4. Travel 5. Quit")
+        print("\n1. Market  2. Buy  3. Sell  4. Travel  5. Quit")
 
         choice = input("> ").strip()
 
