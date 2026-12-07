@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tajikistan Trader</title>
+<style>
+/* ── Variables ─────────────────────────────────────────── */
+:root {
+  --bg:          #0b0804;
+  --panel:       #17100a;
+  --panel-light: #1f1710;
+  --border:      #6b4f1a;
+  --gold:        #c9a84c;
+  --gold-light:  #edd87a;
+  --text:        #e8d5a3;
+  --text-dim:    #917a56;
+  --success:     #4a9e62;
+  --danger:      #b03a3a;
+  --warning:     #c07a28;
+  --info:        #3a7a9e;
+  --map-active:  #c9a84c;
+  --map-visited: #5a7a3a;
+  --radius:      6px;
+}
+
+/* ── Reset & Base ──────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Georgia, 'Times New Roman', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%, #1a1005 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, #0d1a05 0%, transparent 60%);
+}
+
+/* ── Welcome Screen ────────────────────────────────────── */
+#welcome {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.banner {
+  border: 2px solid var(--gold);
+  padding: 2rem 3rem;
+  max-width: 500px;
+  width: 100%;
+  position: relative;
+  background: var(--panel);
+  box-shadow: 0 0 40px rgba(201,168,76,0.15), inset 0 0 60px rgba(0,0,0,0.4);
+}
+.banner::before, .banner::after {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  border: 2px solid var(--gold);
+  background: var(--bg);
+}
+.banner::before { top: -6px; left: -6px; }
+.banner::after  { bottom: -6px; right: -6px; }
+
+.banner-corner-tr {
+  position: absolute; top: -6px; right: -6px;
+  width: 16px; height: 16px;
+  border: 2px solid var(--gold); background: var(--bg);
+}
+.banner-corner-bl {
+  position: absolute; bottom: -6px; left: -6px;
+  width: 16px; height: 16px;
+  border: 2px solid var(--gold); background: var(--bg);
+}
+
+.banner h1 {
+  font-size: 2rem;
+  color: var(--gold-light);
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 20px rgba(201,168,76,0.4);
+}
+.banner .subtitle {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+.banner .divider {
+  margin: 1.2rem 0;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+.banner p {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+.name-form label {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+}
+.name-form input {
+  background: var(--panel-light);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.6rem 1.2rem;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  width: 220px;
+  border-radius: var(--radius);
+  outline: none;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+.name-form input:focus { border-color: var(--gold); }
+
+/* ── Buttons ───────────────────────────────────────────── */
+.btn {
+  display: inline-block;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--border);
+  background: var(--panel-light);
+  color: var(--text);
+  font-family: Georgia, serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border-radius: var(--radius);
+  letter-spacing: 0.03em;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+  user-select: none;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold-light); background: #251b0e; }
+.btn:active { background: #1a1005; }
+
+.btn-gold {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  background: linear-gradient(135deg, #2a1e08, #1a1005);
+  font-size: 0.9rem;
+  padding: 0.6rem 1.6rem;
+}
+.btn-gold:hover { background: linear-gradient(135deg, #3a2a0a, #2a1a08); }
+
+.btn-danger { border-color: #7a2a2a; color: #e07070; }
+.btn-danger:hover { border-color: #b03a3a; color: #f09090; }
+
+.btn-sm { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+
+/* ── Game Screen ───────────────────────────────────────── */
+#game { display: none; min-height: 100vh; flex-direction: column; }
+
+/* ── Header ────────────────────────────────────────────── */
+#header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1.2rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+#header h1 {
+  font-size: 1.1rem;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.header-info {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+.header-info span { white-space: nowrap; }
+.header-info .hl { color: var(--text); }
+
+.day-bar-wrap {
+  flex: 1;
+  max-width: 200px;
+  height: 6px;
+  background: #2a1e0a;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.day-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), #e09020);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* ── Main Layout ───────────────────────────────────────── */
+#main {
+  display: grid;
+  grid-template-columns: 200px 1fr 190px;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Panels shared ─────────────────────────────────────── */
+.panel {
+  padding: 1rem;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+.panel:last-child { border-right: none; border-left: 1px solid var(--border); }
+.panel-title {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Status Panel (left) ───────────────────────────────── */
+#status-panel {}
+
+.coins-display {
+  font-size: 1.5rem;
+  color: var(--gold-light);
+  line-height: 1;
+  margin-bottom: 0.2rem;
+}
+.coins-display .currency { font-size: 0.75rem; color: var(--text-dim); }
+
+.cargo-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.8rem 0 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+.cargo-bar-wrap {
+  flex: 1;
+  height: 5px;
+  background: #2a1e0a;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.cargo-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #5a9e3a, #c9a84c);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.cargo-bar.full { background: var(--danger); }
+
+.cargo-list { margin-top: 0.5rem; }
+.cargo-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #261b0d;
+  font-size: 0.8rem;
+}
+.cargo-item:last-child { border-bottom: none; }
+.cargo-item .item-name { color: var(--text-dim); }
+.cargo-item .item-qty { color: var(--text); font-size: 0.85rem; }
+.cargo-item .item-qty.nonzero { color: var(--gold-light); }
+
+.price-hint {
+  margin-top: 0.6rem;
+  padding: 0.4rem;
+  background: #0e0a04;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* ── Centre: message log + actions ─────────────────────── */
+#centre {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: none;
+  border-left: none;
+}
+
+#log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 200px;
+  max-height: calc(100vh - 240px);
+}
+
+.log-msg {
+  padding: 0.4rem 0.7rem;
+  border-radius: 4px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  animation: fadeIn 0.25s ease;
+  border-left: 3px solid transparent;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+
+.log-msg.info    { border-left-color: var(--info);    color: #a8d0e8; background: rgba(58,122,158,0.08); }
+.log-msg.success { border-left-color: var(--success); color: #90cc90; background: rgba(74,158,98,0.08); }
+.log-msg.danger  { border-left-color: var(--danger);  color: #e09090; background: rgba(176,58,58,0.08); }
+.log-msg.warning { border-left-color: var(--warning); color: #e0b870; background: rgba(192,122,40,0.08); }
+.log-msg.gold    { border-left-color: var(--gold);    color: var(--gold-light); background: rgba(201,168,76,0.1); font-weight: bold; }
+
+/* ── Market table ──────────────────────────────────────── */
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  margin-top: 0.5rem;
+}
+.market-table th {
+  text-align: left;
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.market-table td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #1f1710;
+  color: var(--text);
+}
+.market-table tr:last-child td { border-bottom: none; }
+.market-table .price-cell { text-align: right; color: var(--gold-light); }
+.market-table .cmp { font-size: 0.72rem; }
+.market-table .cmp.up   { color: #e08080; }
+.market-table .cmp.down { color: #80c080; }
+
+/* ── Action area ───────────────────────────────────────── */
+#actions {
+  padding: 0.8rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+
+.action-form {
+  display: none;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  background: #0e0a04;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  animation: fadeIn 0.2s ease;
+}
+.action-form.visible { display: flex; }
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.form-row label { font-size: 0.8rem; color: var(--text-dim); min-width: 60px; }
+
+.form-row select,
+.form-row input[type="number"] {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.35rem 0.7rem;
+  font-family: Georgia, serif;
+  font-size: 0.84rem;
+  border-radius: 4px;
+  outline: none;
+}
+.form-row select:focus,
+.form-row input[type="number"]:focus { border-color: var(--gold); }
+
+.travel-towns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.town-btn {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.town-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-light); }
+.town-btn.current { border-color: var(--gold); color: var(--gold); cursor: default; opacity: 0.6; }
+.town-btn:disabled { opacity: 0.4; cursor: default; }
+
+#error-msg {
+  font-size: 0.8rem;
+  color: #e07070;
+  min-height: 1.2em;
+  padding-left: 0.3rem;
+}
+
+/* ── Map Panel (right) ─────────────────────────────────── */
+#map-panel {}
+
+.route {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin-top: 0.3rem;
+}
+
+.route-town {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  padding: 0.3rem 0.3rem;
+  border-radius: 4px;
+  transition: all 0.3s;
+  cursor: default;
+  width: 100%;
+}
+.route-town.current {
+  color: var(--gold-light);
+  background: rgba(201,168,76,0.1);
+  border-left: 3px solid var(--gold);
+  padding-left: 0.5rem;
+}
+.route-town.visited {
+  color: #6a9a6a;
+}
+.route-town .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+.route-town.current .dot { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+.route-town.visited .dot { background: #4a7a4a; }
+
+.route-line {
+  width: 2px;
+  height: 16px;
+  background: var(--border);
+  margin-left: calc(0.3rem + 3px);
+}
+
+.distance-note {
+  margin-top: 1rem;
+  padding: 0.5rem;
+  background: #0e0a04;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* ── High Scores overlay ───────────────────────────────── */
+#scores-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+#scores-overlay.visible { display: flex; }
+
+.scores-box {
+  background: var(--panel);
+  border: 2px solid var(--gold);
+  padding: 2rem;
+  min-width: 320px;
+  max-width: 420px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 0 60px rgba(201,168,76,0.2);
+}
+.scores-box h2 { color: var(--gold-light); margin-bottom: 0.5rem; }
+.scores-box .final-score {
+  font-size: 2rem;
+  color: var(--gold);
+  margin: 0.5rem 0 1rem;
+  text-shadow: 0 0 20px rgba(201,168,76,0.5);
+}
+
+.scores-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+.scores-table th {
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.scores-table td { padding: 0.4rem; border-bottom: 1px solid #1f1710; }
+.scores-table tr:last-child td { border-bottom: none; }
+.scores-table .rank { color: var(--text-dim); }
+.scores-table .sc-score { text-align: right; color: var(--gold-light); }
+.scores-table tr.my-score td { color: var(--gold-light); background: rgba(201,168,76,0.08); }
+
+/* ── Scrollbars ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ WELCOME SCREEN ═══════════════════ -->
+<div id="welcome">
+  <div class="banner">
+    <div class="banner-corner-tr"></div>
+    <div class="banner-corner-bl"></div>
+    <h1>TAJIKISTAN TRADER</h1>
+    <p class="subtitle">A Trading Journey Across the Pamir Highway</p>
+    <hr class="divider">
+    <p>
+      You have <strong>30 days</strong> and <strong>500 TJS</strong> to make your fortune.<br>
+      Buy cheap, sell dear, survive the mountain roads.
+    </p>
+    <div class="name-form">
+      <label for="merchant-name">YOUR NAME, MERCHANT</label>
+      <input id="merchant-name" type="text" placeholder="Enter your name" maxlength="24" autocomplete="off">
+      <button class="btn btn-gold" onclick="startGame()">Begin the Journey</button>
+    </div>
+  </div>
+  <div style="font-size:0.75rem; color:var(--text-dim); text-align:center;">
+    Towns: Dushanbe · Hisor · Vakhsh · Rushan · Khorog · Murghab<br>
+    Goods: Apples · Yak Meat · Cotton · Qurut
+  </div>
+</div>
+
+<!-- ═══════════════════ GAME SCREEN ══════════════════════ -->
+<div id="game">
+
+  <!-- Header -->
+  <div id="header">
+    <h1>⛰ TAJIKISTAN TRADER</h1>
+    <div class="header-info">
+      <span>Merchant: <span class="hl" id="hdr-name">—</span></span>
+      <span>Day: <span class="hl" id="hdr-day">1</span> / 30</span>
+      <div class="day-bar-wrap" title="Days remaining">
+        <div class="day-bar" id="day-bar" style="width:3%"></div>
+      </div>
+      <span>Coins: <span class="hl" id="hdr-coins">500</span> TJS</span>
+      <span>Town: <span class="hl" id="hdr-town">Dushanbe</span></span>
+    </div>
+  </div>
+
+  <!-- Main 3-column layout -->
+  <div id="main">
+
+    <!-- Left: status -->
+    <div class="panel" id="status-panel">
+      <div class="panel-title">Merchant Status</div>
+
+      <div class="coins-display">
+        <span id="coins-val">500</span>
+        <span class="currency"> TJS</span>
+      </div>
+
+      <div class="cargo-meter">
+        <span id="cargo-used">0</span>/<span id="cargo-max">20</span>
+        <div class="cargo-bar-wrap">
+          <div class="cargo-bar" id="cargo-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="cargo-list" id="cargo-list">
+        <!-- filled by JS -->
+      </div>
+
+      <div class="price-hint" id="price-hint">
+        Open the Market to see today's prices.
+      </div>
+    </div>
+
+    <!-- Centre: log + actions -->
+    <div class="panel" id="centre">
+
+      <div id="log">
+        <!-- messages appear here -->
+      </div>
+
+      <div id="actions">
+        <div class="action-buttons">
+          <button class="btn" onclick="showMarket()">1. Market</button>
+          <button class="btn" onclick="showBuyForm()">2. Buy</button>
+          <button class="btn" onclick="showSellForm()">3. Sell</button>
+          <button class="btn" onclick="showTravelForm()">4. Travel</button>
+          <button class="btn btn-danger btn-sm" onclick="quitGame()">5. Quit</button>
+        </div>
+
+        <div id="error-msg"></div>
+
+        <!-- Buy form -->
+        <div class="action-form" id="buy-form">
+          <div class="form-row">
+            <label>Item</label>
+            <select id="buy-item"></select>
+          </div>
+          <div class="form-row">
+            <label>Amount</label>
+            <input id="buy-amount" type="number" min="1" value="1" style="width:80px">
+            <span style="font-size:0.75rem;color:var(--text-dim)" id="buy-cost-preview"></span>
+          </div>
+          <div class="form-row">
+            <button class="btn btn-gold btn-sm" onclick="doBuy()">Buy</button>
+            <button class="btn btn-sm" onclick="closeForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Sell form -->
+        <div class="action-form" id="sell-form">
+          <div class="form-row">
+            <label>Item</label>
+            <select id="sell-item"></select>
+          </div>
+          <div class="form-row">
+            <label>Amount</label>
+            <input id="sell-amount" type="number" min="1" value="1" style="width:80px">
+            <span style="font-size:0.75rem;color:var(--text-dim)" id="sell-earn-preview"></span>
+          </div>
+          <div class="form-row">
+            <button class="btn btn-gold btn-sm" onclick="doSell()">Sell</button>
+            <button class="btn btn-sm" onclick="closeForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Travel form -->
+        <div class="action-form" id="travel-form">
+          <div class="form-row" style="flex-direction:column; align-items:flex-start; gap:0.4rem">
+            <label style="min-width:auto">Choose destination:</label>
+            <div class="travel-towns" id="travel-towns"></div>
+          </div>
+          <div class="form-row">
+            <button class="btn btn-sm" onclick="closeForm()">Cancel</button>
+          </div>
+        </div>
+
+      </div><!-- /actions -->
+    </div><!-- /centre -->
+
+    <!-- Right: map -->
+    <div class="panel" id="map-panel">
+      <div class="panel-title">Route Map</div>
+      <div class="route" id="route-map">
+        <!-- filled by JS -->
+      </div>
+      <div class="distance-note">
+        Moving one town takes 1 day.<br>
+        You can skip towns in one trip.
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /game -->
+
+<!-- High scores overlay -->
+<div id="scores-overlay">
+  <div class="scores-box">
+    <h2>Journey Complete!</h2>
+    <div class="final-score" id="final-score-val">0 TJS</div>
+    <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:0.5rem">Your final fortune</p>
+    <table class="scores-table">
+      <thead><tr><th>#</th><th style="text-align:left">Merchant</th><th>Score</th></tr></thead>
+      <tbody id="scores-body"></tbody>
+    </table>
+    <button class="btn btn-gold" style="margin-top:1rem" onclick="newGame()">Play Again</button>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────
+let gs = null;   // game snapshot from server
+let marketOpen = false;
+
+// ── Helpers ───────────────────────────────────────────────
+async function api(path, body = null) {
+  const opts = body
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : { method: 'GET' };
+  const r = await fetch(path, opts);
+  return r.json();
+}
+
+function $(id) { return document.getElementById(id); }
+
+function setError(msg) { $('error-msg').textContent = msg; }
+function clearError()  { $('error-msg').textContent = ''; }
+
+function closeForm() {
+  ['buy-form','sell-form','travel-form'].forEach(id => $( id).classList.remove('visible'));
+  marketOpen = false;
+  clearError();
+}
+
+// ── Start / New Game ──────────────────────────────────────
+async function startGame() {
+  const name = $('merchant-name').value.trim() || 'Merchant';
+  const data = await api('/api/start', { name });
+  gs = data;
+  $('welcome').style.display = 'none';
+  $('game').style.display = 'flex';
+  applyState(data);
+}
+
+function newGame() {
+  $('scores-overlay').classList.remove('visible');
+  $('game').style.display = 'none';
+  $('welcome').style.display = 'flex';
+  $('merchant-name').value = '';
+  $('log').innerHTML = '';
+}
+
+// ── Apply state from server ───────────────────────────────
+function applyState(data) {
+  gs = data;
+  if (!data.started) return;
+
+  const p = data.player;
+  const used = p.cargo_used;
+  const pct = (used / data.cargo_limit) * 100;
+
+  // Header
+  $('hdr-name').textContent  = p.name;
+  $('hdr-day').textContent   = p.day;
+  $('hdr-coins').textContent = p.coins;
+  $('hdr-town').textContent  = p.town;
+  $('day-bar').style.width   = Math.min(100, (p.day / data.max_days) * 100) + '%';
+
+  // Status panel
+  $('coins-val').textContent = p.coins;
+  $('cargo-used').textContent = used;
+  $('cargo-max').textContent  = data.cargo_limit;
+  const bar = $('cargo-bar');
+  bar.style.width = pct + '%';
+  bar.className = 'cargo-bar' + (pct >= 100 ? ' full' : '');
+
+  // Cargo list
+  const cargoHtml = Object.entries(p.cargo).map(([item, qty]) => `
+    <div class="cargo-item">
+      <span class="item-name">${itemLabel(item)}</span>
+      <span class="item-qty ${qty > 0 ? 'nonzero' : ''}">${qty} kg</span>
+    </div>`).join('');
+  $('cargo-list').innerHTML = cargoHtml;
+
+  // Price hint in status panel
+  if (data.prices) {
+    const lines = Object.entries(data.prices)
+      .map(([item, price]) => `${itemLabel(item)}: ${price} TJS`).join(' · ');
+    $('price-hint').textContent = `Current prices in ${p.town}: ${lines}`;
+  }
+
+  // Message log — only add new messages
+  appendMessages(data.messages);
+
+  // Map
+  renderMap(p.town);
+
+  // Update open forms
+  if ($('buy-form').classList.contains('visible'))  populateBuyForm();
+  if ($('sell-form').classList.contains('visible')) populateSellForm();
+
+  // Game over?
+  if (data.game_over) {
+    showScores(data);
+  }
+}
+
+let lastMsgCount = 0;
+function appendMessages(messages) {
+  const log = $('log');
+  if (messages.length > lastMsgCount) {
+    messages.slice(lastMsgCount).forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'log-msg ' + (m.kind || 'info');
+      div.textContent = m.text;
+      log.appendChild(div);
+    });
+    lastMsgCount = messages.length;
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+function renderMap(currentTown) {
+  const towns = gs ? gs.towns : [];
+  let html = '';
+  towns.forEach((town, i) => {
+    const isCurrent = town === currentTown;
+    const cls = isCurrent ? 'current' : '';
+    html += `<div class="route-town ${cls}"><div class="dot"></div>${town}</div>`;
+    if (i < towns.length - 1) html += `<div class="route-line"></div>`;
+  });
+  $('route-map').innerHTML = html;
+}
+
+function itemLabel(item) {
+  return item.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// ── Market ────────────────────────────────────────────────
+function showMarket() {
+  closeForm();
+  if (!gs || !gs.prices) return;
+  marketOpen = true;
+
+  const town = gs.player.town;
+  const base = gs.base_prices[town];
+  const rows = Object.entries(gs.prices).map(([item, price]) => {
+    const bp = base[item];
+    const diff = price - bp;
+    let cmp = '';
+    if (diff > 0)      cmp = `<span class="cmp up">▲ ${diff}</span>`;
+    else if (diff < 0) cmp = `<span class="cmp down">▼ ${Math.abs(diff)}</span>`;
+    return `<tr>
+      <td>${itemLabel(item)}</td>
+      <td class="price-cell">${price} TJS ${cmp}</td>
+    </tr>`;
+  }).join('');
+
+  const tableHtml = `
+    <div class="log-msg info" style="padding:0.6rem 0.8rem">
+      <strong>Market in ${town}</strong>
+      <table class="market-table" style="margin-top:0.3rem">
+        <thead><tr><th>Good</th><th style="text-align:right">Price / kg</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+
+  const log = $('log');
+  const el = document.createElement('div');
+  el.innerHTML = tableHtml;
+  el.style.animation = 'fadeIn 0.2s ease';
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ── Buy ───────────────────────────────────────────────────
+function showBuyForm() {
+  closeForm();
+  populateBuyForm();
+  $('buy-form').classList.add('visible');
+}
+
+function populateBuyForm() {
+  if (!gs || !gs.prices) return;
+  const sel = $('buy-item');
+  const current = sel.value;
+  sel.innerHTML = Object.entries(gs.prices).map(([item, price]) =>
+    `<option value="${item}" ${item === current ? 'selected' : ''}>${itemLabel(item)} (${price} TJS)</option>`
+  ).join('');
+  updateBuyCost();
+}
+
+function updateBuyCost() {
+  if (!gs || !gs.prices) return;
+  const item = $('buy-item').value;
+  const amount = parseInt($('buy-amount').value) || 0;
+  const price = gs.prices[item] || 0;
+  const cost = amount * price;
+  $('buy-cost-preview').textContent = cost > 0 ? `= ${cost} TJS total` : '';
+}
+
+$('buy-item').addEventListener('change', updateBuyCost);
+$('buy-amount').addEventListener('input', updateBuyCost);
+
+async function doBuy() {
+  clearError();
+  const item   = $('buy-item').value;
+  const amount = parseInt($('buy-amount').value);
+  if (!item || amount < 1) { setError('Enter a valid amount.'); return; }
+  const data = await api('/api/buy', { item, amount });
+  if (data.error) { setError(data.error); return; }
+  closeForm();
+  applyState(data);
+}
+
+// ── Sell ──────────────────────────────────────────────────
+function showSellForm() {
+  closeForm();
+  populateSellForm();
+  $('sell-form').classList.add('visible');
+}
+
+function populateSellForm() {
+  if (!gs || !gs.prices) return;
+  const cargo  = gs.player.cargo;
+  const prices = gs.prices;
+  const sel = $('sell-item');
+  const current = sel.value;
+  sel.innerHTML = Object.entries(cargo)
+    .filter(([, qty]) => qty > 0)
+    .map(([item, qty]) =>
+      `<option value="${item}" ${item === current ? 'selected' : ''}>${itemLabel(item)} (${qty} kg, ${prices[item]} TJS each)</option>`
+    ).join('');
+  if (!sel.innerHTML) {
+    sel.innerHTML = '<option value="">— nothing to sell —</option>';
+  }
+  updateSellEarn();
+}
+
+function updateSellEarn() {
+  if (!gs || !gs.prices) return;
+  const item   = $('sell-item').value;
+  const amount = parseInt($('sell-amount').value) || 0;
+  const price  = gs.prices[item] || 0;
+  const earn   = amount * price;
+  $('sell-earn-preview').textContent = earn > 0 ? `= ${earn} TJS` : '';
+}
+
+$('sell-item').addEventListener('change', updateSellEarn);
+$('sell-amount').addEventListener('input', updateSellEarn);
+
+async function doSell() {
+  clearError();
+  const item   = $('sell-item').value;
+  const amount = parseInt($('sell-amount').value);
+  if (!item || amount < 1) { setError('Enter a valid amount.'); return; }
+  const data = await api('/api/sell', { item, amount });
+  if (data.error) { setError(data.error); return; }
+  closeForm();
+  applyState(data);
+}
+
+// ── Travel ────────────────────────────────────────────────
+function showTravelForm() {
+  closeForm();
+  if (!gs) return;
+  const towns = gs.towns;
+  const current = gs.player.town;
+  const html = towns.map(town => {
+    const days = Math.abs(towns.indexOf(town) - towns.indexOf(current));
+    const isCur = town === current;
+    return `<button class="town-btn ${isCur ? 'current' : ''}"
+      onclick="doTravel('${town}')"
+      ${isCur ? 'disabled' : ''}>
+      ${town}${!isCur ? ` <span style="font-size:0.7rem;opacity:0.7">(${days}d)</span>` : ''}
+    </button>`;
+  }).join('');
+  $('travel-towns').innerHTML = html;
+  $('travel-form').classList.add('visible');
+}
+
+async function doTravel(town) {
+  clearError();
+  const data = await api('/api/travel', { town });
+  if (data.error) { setError(data.error); return; }
+  closeForm();
+  applyState(data);
+}
+
+// ── Quit ──────────────────────────────────────────────────
+async function quitGame() {
+  if (!confirm('End your journey now?')) return;
+  const data = await api('/api/quit', {});
+  applyState(data);
+}
+
+// ── High Scores ───────────────────────────────────────────
+function showScores(data) {
+  $('final-score-val').textContent = (data.score || 0) + ' TJS';
+  const myName = data.player.name;
+  const scores = data.high_scores || [];
+  const rows = scores.map((s, i) => {
+    const mine = s.name === myName;
+    return `<tr class="${mine ? 'my-score' : ''}">
+      <td class="rank">${i + 1}</td>
+      <td>${s.name}</td>
+      <td class="sc-score">${s.score} TJS</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="3" style="color:var(--text-dim);text-align:center">No scores yet</td></tr>';
+  $('scores-body').innerHTML = rows;
+  $('scores-overlay').classList.add('visible');
+}
+
+// ── Keyboard shortcuts ────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (!gs || !gs.started || gs.game_over) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === '1') showMarket();
+  if (e.key === '2') showBuyForm();
+  if (e.key === '3') showSellForm();
+  if (e.key === '4') showTravelForm();
+  if (e.key === 'Escape') closeForm();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && $('welcome').style.display !== 'none') startGame();
+});
+</script>
+</body>
+</html>
