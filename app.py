@@ -1,10 +1,12 @@
-import random
-import os
+# Web version of Tajikistan Trader. The game rules are in silk_road.py.
+# Written by Rizvon Navruzov.
 from flask import Flask, render_template, request, jsonify
 
 from silk_road import (
     TOWNS, BASE_PRICES, MAX_DAYS, CARGO_LIMIT,
-    new_player, make_prices, final_score, save_score,
+    LOAN_AMOUNT, LOAN_PAYBACK, MAX_DEBT,
+    new_player, make_prices, road_event, borrow, repay,
+    final_score, save_score,
 )
 
 app = Flask(__name__)
@@ -21,205 +23,285 @@ state = {
 
 # ── helpers ──────────────────────────────────────────────
 
-def _road_event(player):
-    """Return an event message string (or None) and mutate player in place."""
-    chance = random.random()
-    if chance < 0.15:
-        lost = max(1, player["coins"] // 5)
-        player["coins"] -= lost
-        return ("danger", f"Bandits on the mountain pass! They take {lost} TJS.")
-    elif chance < 0.25:
-        player["day"] += 1
-        return ("warning", "A mountain storm blocks the road! You lose one extra day.")
-    elif chance < 0.32:
-        gift = random.randint(20, 60)
-        player["coins"] += gift
-        return ("success", f"You help a stranded traveller. They give you {gift} TJS in gratitude.")
-    elif chance < 0.40:
-        item = random.choice(list(player["cargo"].keys()))
-        found = random.randint(1, 3)
-        space_left = CARGO_LIMIT - sum(player["cargo"].values())
-        found = min(found, space_left)
-        if found > 0:
-            player["cargo"][item] += found
-            return ("success", f"You find {found} kg of {item} abandoned by the roadside — lucky!")
-    elif chance < 0.47:
-        if player["day"] > 1:
-            player["day"] -= 1
-            return ("info", "Clear Pamir skies and a tailwind! You travel faster and save a day.")
+# Reads the JSON sent by the page. Returns {} if it is missing or wrong.
+# Written by Rizvon Navruzov.
+def read_data():
+    data = request.get_json(silent=True)
+    if isinstance(data, dict):
+        return data
+    return {}
+
+
+# Returns an error text if the player cannot act now, otherwise None.
+# Written by Rizvon Navruzov.
+def game_problem():
+    if state["player"] is None:
+        return "Start a game first."
+    if state["game_over"]:
+        return "The journey is over. Start a new game."
     return None
 
 
-def _load_high_scores():
+# Adds one line to the journal.
+# Written by Rizvon Navruzov.
+def add_message(kind, text):
+    day = min(state["player"]["day"], MAX_DAYS)
+    state["messages"].append({"kind": kind, "text": text, "day": day})
+
+
+# Chooses the journal colour for a message from silk_road.py.
+# Written by Rizvon Navruzov.
+def message_kind(text):
+    for word in ["Bandits", "storm", "will not lend", "do not owe", "no coins"]:
+        if word in text:
+            return "danger"
+    for word in ["traveller", "abandoned", "Clear Pamir", "debt is paid"]:
+        if word in text:
+            return "success"
+    return "info"
+
+
+# Reads high_scores.txt and returns the top 5. Broken lines are skipped.
+# Written by Rizvon Navruzov.
+def load_high_scores():
     scores = []
     try:
-        with open(os.path.join(os.path.dirname(__file__), "high_scores.txt")) as f:
-            for line in f:
+        with open("high_scores.txt", errors="replace") as file:
+            for line in file:
                 parts = line.strip().split(",")
                 if len(parts) == 2:
-                    scores.append({"name": parts[0], "score": int(parts[1])})
+                    try:
+                        scores.append((int(parts[1]), parts[0]))
+                    except ValueError:
+                        pass
     except FileNotFoundError:
         pass
-    scores.sort(key=lambda x: x["score"], reverse=True)
-    return scores[:10]
+    scores.sort(reverse=True)
+    top = []
+    for score, name in scores[:5]:
+        top.append({"name": name, "score": score})
+    return top
 
 
-def _snapshot():
-    """Serialisable game state sent to the client."""
-    p = state["player"]
-    if not p:
+# Collects the game state that is sent to the page.
+# Written by Rizvon Navruzov.
+def snapshot():
+    player = state["player"]
+    if player is None:
         return {"started": False}
-    used = sum(p["cargo"].values())
     return {
         "started": True,
         "player": {
-            "name": p["name"],
-            "coins": p["coins"],
-            "day": p["day"],
-            "town": p["town"],
-            "cargo": p["cargo"],
-            "cargo_used": used,
+            "name": player["name"],
+            "coins": player["coins"],
+            "day": player["day"],
+            "town": player["town"],
+            "cargo": player["cargo"],
+            "cargo_used": sum(player["cargo"].values()),
+            "debt": player["debt"],
         },
         "prices": state["prices"],
         "towns": TOWNS,
         "base_prices": BASE_PRICES,
         "max_days": MAX_DAYS,
         "cargo_limit": CARGO_LIMIT,
+        "max_debt": MAX_DEBT,
+        "loan_amount": LOAN_AMOUNT,
+        "loan_payback": LOAN_PAYBACK,
         "messages": state["messages"][-20:],
         "game_over": state["game_over"],
         "score": state["score"],
     }
 
 
-def _add(kind, text):
-    state["messages"].append({"kind": kind, "text": text})
+# Ends the game, saves the score and returns the final state.
+# Written by Rizvon Navruzov.
+def end_game():
+    player = state["player"]
+    if player["debt"] > 0:
+        add_message("danger", f"You did not pay back the bank. {player['debt']} TJS is taken from your fortune.")
+    score = final_score(player, state["prices"])
+    save_score(player["name"], score)
+    state["game_over"] = True
+    state["score"] = score
+    add_message("gold", f"The journey is over! Your final fortune: {score} TJS.")
+    result = snapshot()
+    result["cargo_value"] = score - player["coins"] + player["debt"]
+    result["high_scores"] = load_high_scores()
+    return result
 
 
 # ── routes ───────────────────────────────────────────────
 
+# Shows the game page.
+# Written by Rizvon Navruzov.
 @app.route("/")
 def index():
     return render_template("index.html")
 
 
+# Starts a new game.
+# Written by Rizvon Navruzov.
 @app.route("/api/start", methods=["POST"])
 def api_start():
-    name = (request.json or {}).get("name", "Merchant").strip() or "Merchant"
+    name = str(read_data().get("name", ""))
+    # A comma or new line would break high_scores.txt
+    name = name.replace(",", " ").replace("\n", " ").replace("\r", " ")
+    name = name.encode("utf-8", "ignore").decode("utf-8")
+    name = name.strip()[:14] or "Merchant"
     state["player"] = new_player(name)
     state["prices"] = make_prices(state["player"]["town"])
-    state["messages"] = [{"kind": "info", "text": f"Welcome, {name}! You start in Dushanbe with 500 TJS."}]
+    state["messages"] = []
     state["game_over"] = False
     state["score"] = None
-    return jsonify(_snapshot())
+    add_message("info", f"Welcome, {name}! You start in Dushanbe with 500 TJS.")
+    return jsonify(snapshot())
 
 
+# Sends the current game, for example after the page is reloaded.
+# Written by Rizvon Navruzov.
 @app.route("/api/state")
 def api_state():
-    return jsonify(_snapshot())
+    return jsonify(snapshot())
 
 
+# Sends the prices in the current town.
+# Written by Rizvon Navruzov.
 @app.route("/api/market")
 def api_market():
+    if state["player"] is None:
+        return jsonify({"error": "Start a game first."})
     return jsonify({"prices": state["prices"]})
 
 
+# Buys goods.
+# Written by Rizvon Navruzov.
 @app.route("/api/buy", methods=["POST"])
 def api_buy():
-    data = request.json or {}
-    item = data.get("item", "").strip().lower()
-    amount = data.get("amount", 0)
-    p = state["player"]
+    problem = game_problem()
+    if problem:
+        return jsonify({"error": problem})
+    data = read_data()
+    item = str(data.get("item", "")).strip().lower()
+    amount = data.get("amount")
+    player = state["player"]
     prices = state["prices"]
 
     if item not in prices:
         return jsonify({"error": "This market does not sell that."})
-    if not isinstance(amount, int) or amount <= 0:
+    if type(amount) != int or amount <= 0:
         return jsonify({"error": "Please enter a valid amount."})
 
     cost = amount * prices[item]
-    space_left = CARGO_LIMIT - sum(p["cargo"].values())
+    space_left = CARGO_LIMIT - sum(player["cargo"].values())
 
-    if cost > p["coins"]:
+    if cost > player["coins"]:
         return jsonify({"error": "You do not have enough coins."})
     if amount > space_left:
         return jsonify({"error": f"Your horse can only carry {space_left} more items."})
 
-    p["coins"] -= cost
-    p["cargo"][item] += amount
-    _add("success", f"You bought {amount} kg of {item} for {cost} TJS.")
-    return jsonify(_snapshot())
+    player["coins"] -= cost
+    player["cargo"][item] += amount
+    add_message("info", f"You bought {amount} kg of {item} for {cost} TJS.")
+    return jsonify(snapshot())
 
 
+# Sells goods.
+# Written by Rizvon Navruzov.
 @app.route("/api/sell", methods=["POST"])
 def api_sell():
-    data = request.json or {}
-    item = data.get("item", "").strip().lower()
-    amount = data.get("amount", 0)
-    p = state["player"]
-    prices = state["prices"]
+    problem = game_problem()
+    if problem:
+        return jsonify({"error": problem})
+    data = read_data()
+    item = str(data.get("item", "")).strip().lower()
+    amount = data.get("amount")
+    player = state["player"]
 
-    if item not in p["cargo"]:
+    if item not in player["cargo"]:
         return jsonify({"error": "You do not have that item."})
-    if not isinstance(amount, int) or amount <= 0:
+    if type(amount) != int or amount <= 0:
         return jsonify({"error": "Please enter a valid amount."})
-    if amount > p["cargo"][item]:
-        return jsonify({"error": f"You only have {p['cargo'][item]} kg of {item}."})
+    if amount > player["cargo"][item]:
+        return jsonify({"error": f"You only have {player['cargo'][item]} kg of {item}."})
 
-    earnings = amount * prices[item]
-    p["coins"] += earnings
-    p["cargo"][item] -= amount
-    _add("success", f"You sold {amount} kg of {item} for {earnings} TJS.")
-    return jsonify(_snapshot())
+    earnings = amount * state["prices"][item]
+    player["coins"] += earnings
+    player["cargo"][item] -= amount
+    add_message("success", f"You sold {amount} kg of {item} for {earnings} TJS.")
+    return jsonify(snapshot())
 
 
+# Travels to another town. Something may happen on the road.
+# Written by Rizvon Navruzov.
 @app.route("/api/travel", methods=["POST"])
 def api_travel():
-    data = request.json or {}
-    destination = data.get("town", "")
-    p = state["player"]
+    problem = game_problem()
+    if problem:
+        return jsonify({"error": problem})
+    destination = read_data().get("town")
+    player = state["player"]
 
     if destination not in TOWNS:
         return jsonify({"error": "Invalid destination."})
-    if destination == p["town"]:
+    if destination == player["town"]:
         return jsonify({"error": "You are already in this town."})
 
-    days = abs(TOWNS.index(destination) - TOWNS.index(p["town"]))
-    p["day"] += days
-    p["town"] = destination
-    _add("info", f"You travelled to {destination}. The journey took {days} day(s).")
+    days = abs(TOWNS.index(destination) - TOWNS.index(player["town"]))
+    player["day"] += days
+    player["town"] = destination
+    add_message("info", f"You travelled to {destination}. The journey took {days} day(s).")
 
-    event = _road_event(p)
-    if event:
-        _add(event[0], event[1])
+    events = []
+    road_event(player, events)
+    for text in events:
+        add_message(message_kind(text), text)
 
-    state["prices"] = make_prices(p["town"])
+    state["prices"] = make_prices(player["town"])
 
-    if p["day"] > MAX_DAYS:
-        return _end_game()
+    if player["day"] > MAX_DAYS:
+        result = end_game()
+    else:
+        result = snapshot()
+    result["events"] = events
+    return jsonify(result)
 
-    return jsonify(_snapshot())
+
+# Borrows from the bank or pays it back.
+# Written by Rizvon Navruzov.
+@app.route("/api/bank", methods=["POST"])
+def api_bank():
+    problem = game_problem()
+    if problem:
+        return jsonify({"error": problem})
+    action = read_data().get("action")
+    texts = []
+    if action == "borrow":
+        borrow(state["player"], texts)
+    elif action == "repay":
+        repay(state["player"], texts)
+    else:
+        return jsonify({"error": "Please choose borrow or repay."})
+    for text in texts:
+        add_message(message_kind(text), text)
+    return jsonify(snapshot())
 
 
+# Ends the journey early.
+# Written by Rizvon Navruzov.
 @app.route("/api/quit", methods=["POST"])
 def api_quit():
-    return _end_game()
+    problem = game_problem()
+    if problem:
+        return jsonify({"error": problem})
+    return jsonify(end_game())
 
 
+# Sends the Top 5 merchants.
+# Written by Rizvon Navruzov.
 @app.route("/api/high_scores")
 def api_high_scores():
-    return jsonify(_load_high_scores())
-
-
-def _end_game():
-    p = state["player"]
-    score = final_score(p, state["prices"])
-    save_score(p["name"], score)
-    state["game_over"] = True
-    state["score"] = score
-    _add("gold", f"The journey is over! Your final fortune: {score} TJS.")
-    snap = _snapshot()
-    snap["high_scores"] = _load_high_scores()
-    return jsonify(snap)
+    return jsonify(load_high_scores())
 
 
 if __name__ == "__main__":

@@ -1,1037 +1,547 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tajikistan Trader</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Nunito+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* ── Variables ─────────────────────────────────────────── */
-:root {
-  --bg:          #0b0804;
-  --panel:       #17100a;
-  --panel-light: #1f1710;
-  --border:      #6b4f1a;
-  --gold:        #c9a84c;
-  --gold-light:  #edd87a;
-  --text:        #e8d5a3;
-  --text-dim:    #917a56;
-  --success:     #4a9e62;
-  --danger:      #b03a3a;
-  --warning:     #c07a28;
-  --info:        #3a7a9e;
-  --map-active:  #c9a84c;
-  --map-visited: #5a7a3a;
-  --radius:      6px;
-}
-
-/* ── Reset & Base ──────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: Georgia, 'Times New Roman', serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-  background-image:
-    radial-gradient(ellipse 80% 60% at 50% 0%, #1a1005 0%, transparent 70%),
-    radial-gradient(ellipse 60% 40% at 80% 100%, #0d1a05 0%, transparent 60%);
-}
-
-/* ── Welcome Screen ────────────────────────────────────── */
-#welcome {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 2rem;
-  padding: 2rem;
-  text-align: center;
-}
-
-.banner {
-  border: 2px solid var(--gold);
-  padding: 2rem 3rem;
-  max-width: 500px;
-  width: 100%;
-  position: relative;
-  background: var(--panel);
-  box-shadow: 0 0 40px rgba(201,168,76,0.15), inset 0 0 60px rgba(0,0,0,0.4);
-}
-.banner::before, .banner::after {
-  content: '';
-  position: absolute;
-  width: 16px; height: 16px;
-  border: 2px solid var(--gold);
-  background: var(--bg);
-}
-.banner::before { top: -6px; left: -6px; }
-.banner::after  { bottom: -6px; right: -6px; }
-
-.banner-corner-tr {
-  position: absolute; top: -6px; right: -6px;
-  width: 16px; height: 16px;
-  border: 2px solid var(--gold); background: var(--bg);
-}
-.banner-corner-bl {
-  position: absolute; bottom: -6px; left: -6px;
-  width: 16px; height: 16px;
-  border: 2px solid var(--gold); background: var(--bg);
-}
-
-.banner h1 {
-  font-size: 2rem;
-  color: var(--gold-light);
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 20px rgba(201,168,76,0.4);
-}
-.banner .subtitle {
-  color: var(--text-dim);
-  font-size: 0.9rem;
-  margin-top: 0.4rem;
-  font-style: italic;
-}
-.banner .divider {
-  margin: 1.2rem 0;
-  border: none;
-  border-top: 1px solid var(--border);
-}
-.banner p {
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-
-.name-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  align-items: center;
-  margin-top: 1.5rem;
-}
-.name-form label {
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  letter-spacing: 0.05em;
-}
-.name-form input {
-  background: var(--panel-light);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 0.6rem 1.2rem;
-  font-family: Georgia, serif;
-  font-size: 1rem;
-  width: 220px;
-  border-radius: var(--radius);
-  outline: none;
-  text-align: center;
-  transition: border-color 0.2s;
-}
-.name-form input:focus { border-color: var(--gold); }
-
-/* ── Buttons ───────────────────────────────────────────── */
-.btn {
-  display: inline-block;
-  padding: 0.5rem 1.2rem;
-  border: 1px solid var(--border);
-  background: var(--panel-light);
-  color: var(--text);
-  font-family: Georgia, serif;
-  font-size: 0.85rem;
-  cursor: pointer;
-  border-radius: var(--radius);
-  letter-spacing: 0.03em;
-  transition: border-color 0.2s, background 0.2s, color 0.2s;
-  user-select: none;
-}
-.btn:hover { border-color: var(--gold); color: var(--gold-light); background: #251b0e; }
-.btn:active { background: #1a1005; }
-
-.btn-gold {
-  border-color: var(--gold);
-  color: var(--gold-light);
-  background: linear-gradient(135deg, #2a1e08, #1a1005);
-  font-size: 0.9rem;
-  padding: 0.6rem 1.6rem;
-}
-.btn-gold:hover { background: linear-gradient(135deg, #3a2a0a, #2a1a08); }
-
-.btn-danger { border-color: #7a2a2a; color: #e07070; }
-.btn-danger:hover { border-color: #b03a3a; color: #f09090; }
-
-.btn-sm { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
-
-/* ── Game Screen ───────────────────────────────────────── */
-#game { display: none; min-height: 100vh; flex-direction: column; }
-
-/* ── Header ────────────────────────────────────────────── */
-#header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.7rem 1.2rem;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-#header h1 {
-  font-size: 1.1rem;
-  color: var(--gold);
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.header-info {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  font-size: 0.82rem;
-  color: var(--text-dim);
-}
-.header-info span { white-space: nowrap; }
-.header-info .hl { color: var(--text); }
-
-.day-bar-wrap {
-  flex: 1;
-  max-width: 200px;
-  height: 6px;
-  background: #2a1e0a;
-  border-radius: 3px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-}
-.day-bar {
-  height: 100%;
-  background: linear-gradient(90deg, var(--gold), #e09020);
-  border-radius: 3px;
-  transition: width 0.4s ease;
-}
-
-/* ── Main Layout ───────────────────────────────────────── */
-#main {
-  display: grid;
-  grid-template-columns: 200px 1fr 190px;
-  gap: 0;
-  flex: 1;
-  min-height: 0;
-}
-
-/* ── Panels shared ─────────────────────────────────────── */
-.panel {
-  padding: 1rem;
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-}
-.panel:last-child { border-right: none; border-left: 1px solid var(--border); }
-.panel-title {
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  color: var(--gold);
-  text-transform: uppercase;
-  margin-bottom: 0.8rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--border);
-}
-
-/* ── Status Panel (left) ───────────────────────────────── */
-#status-panel {}
-
-.coins-display {
-  font-size: 1.5rem;
-  color: var(--gold-light);
-  line-height: 1;
-  margin-bottom: 0.2rem;
-}
-.coins-display .currency { font-size: 0.75rem; color: var(--text-dim); }
-
-.cargo-meter {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0.8rem 0 0.5rem;
-  font-size: 0.75rem;
-  color: var(--text-dim);
-}
-.cargo-bar-wrap {
-  flex: 1;
-  height: 5px;
-  background: #2a1e0a;
-  border-radius: 3px;
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-.cargo-bar {
-  height: 100%;
-  background: linear-gradient(90deg, #5a9e3a, #c9a84c);
-  border-radius: 3px;
-  transition: width 0.3s;
-}
-.cargo-bar.full { background: var(--danger); }
-
-.cargo-list { margin-top: 0.5rem; }
-.cargo-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.3rem 0;
-  border-bottom: 1px solid #261b0d;
-  font-size: 0.8rem;
-}
-.cargo-item:last-child { border-bottom: none; }
-.cargo-item .item-name { color: var(--text-dim); }
-.cargo-item .item-qty { color: var(--text); font-size: 0.85rem; }
-.cargo-item .item-qty.nonzero { color: var(--gold-light); }
-
-.price-hint {
-  margin-top: 0.6rem;
-  padding: 0.4rem;
-  background: #0e0a04;
-  border-radius: 4px;
-  font-size: 0.72rem;
-  color: var(--text-dim);
-  font-style: italic;
-  line-height: 1.4;
-}
-
-/* ── Centre: message log + actions ─────────────────────── */
-#centre {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border-right: none;
-  border-left: none;
-}
-
-#log {
-  flex: 1;
-  overflow-y: auto;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  min-height: 200px;
-  max-height: calc(100vh - 240px);
-}
-
-.log-msg {
-  padding: 0.4rem 0.7rem;
-  border-radius: 4px;
-  font-size: 0.84rem;
-  line-height: 1.5;
-  animation: fadeIn 0.25s ease;
-  border-left: 3px solid transparent;
-}
-@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
-
-.log-msg.info    { border-left-color: var(--info);    color: #a8d0e8; background: rgba(58,122,158,0.08); }
-.log-msg.success { border-left-color: var(--success); color: #90cc90; background: rgba(74,158,98,0.08); }
-.log-msg.danger  { border-left-color: var(--danger);  color: #e09090; background: rgba(176,58,58,0.08); }
-.log-msg.warning { border-left-color: var(--warning); color: #e0b870; background: rgba(192,122,40,0.08); }
-.log-msg.gold    { border-left-color: var(--gold);    color: var(--gold-light); background: rgba(201,168,76,0.1); font-weight: bold; }
-
-/* ── Market table ──────────────────────────────────────── */
-.market-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.84rem;
-  margin-top: 0.5rem;
-}
-.market-table th {
-  text-align: left;
-  color: var(--gold);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.3rem 0.6rem;
-  border-bottom: 1px solid var(--border);
-}
-.market-table td {
-  padding: 0.4rem 0.6rem;
-  border-bottom: 1px solid #1f1710;
-  color: var(--text);
-}
-.market-table tr:last-child td { border-bottom: none; }
-.market-table .price-cell { text-align: right; color: var(--gold-light); }
-.market-table .cmp { font-size: 0.72rem; }
-.market-table .cmp.up   { color: #e08080; }
-.market-table .cmp.down { color: #80c080; }
-
-/* ── Action area ───────────────────────────────────────── */
-#actions {
-  padding: 0.8rem 1rem;
-  border-top: 1px solid var(--border);
-  background: var(--panel);
-}
-
-.action-buttons {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.6rem;
-}
-
-.action-form {
-  display: none;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.7rem;
-  background: #0e0a04;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  animation: fadeIn 0.2s ease;
-}
-.action-form.visible { display: flex; }
-
-.form-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-.form-row label { font-size: 0.8rem; color: var(--text-dim); min-width: 60px; }
-
-.form-row select,
-.form-row input[type="number"] {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 0.35rem 0.7rem;
-  font-family: Georgia, serif;
-  font-size: 0.84rem;
-  border-radius: 4px;
-  outline: none;
-}
-.form-row select:focus,
-.form-row input[type="number"]:focus { border-color: var(--gold); }
-
-.travel-towns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.town-btn {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text-dim);
-  font-size: 0.8rem;
-  font-family: Georgia, serif;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-.town-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-light); }
-.town-btn.current { border-color: var(--gold); color: var(--gold); cursor: default; opacity: 0.6; }
-.town-btn:disabled { opacity: 0.4; cursor: default; }
-
-#error-msg {
-  font-size: 0.8rem;
-  color: #e07070;
-  min-height: 1.2em;
-  padding-left: 0.3rem;
-}
-
-/* ── Map Panel (right) ─────────────────────────────────── */
-#map-panel {}
-
-.route {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  margin-top: 0.3rem;
-}
-
-.route-town {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.82rem;
-  color: var(--text-dim);
-  padding: 0.3rem 0.3rem;
-  border-radius: 4px;
-  transition: all 0.3s;
-  cursor: default;
-  width: 100%;
-}
-.route-town.current {
-  color: var(--gold-light);
-  background: rgba(201,168,76,0.1);
-  border-left: 3px solid var(--gold);
-  padding-left: 0.5rem;
-}
-.route-town.visited {
-  color: #6a9a6a;
-}
-.route-town .dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--border);
-  flex-shrink: 0;
-  transition: background 0.3s;
-}
-.route-town.current .dot { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
-.route-town.visited .dot { background: #4a7a4a; }
-
-.route-line {
-  width: 2px;
-  height: 16px;
-  background: var(--border);
-  margin-left: calc(0.3rem + 3px);
-}
-
-.distance-note {
-  margin-top: 1rem;
-  padding: 0.5rem;
-  background: #0e0a04;
-  border-radius: 4px;
-  font-size: 0.72rem;
-  color: var(--text-dim);
-  line-height: 1.5;
-}
-
-/* ── High Scores overlay ───────────────────────────────── */
-#scores-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.75);
-  z-index: 100;
-  align-items: center;
-  justify-content: center;
-}
-#scores-overlay.visible { display: flex; }
-
-.scores-box {
-  background: var(--panel);
-  border: 2px solid var(--gold);
-  padding: 2rem;
-  min-width: 320px;
-  max-width: 420px;
-  width: 90%;
-  text-align: center;
-  position: relative;
-  box-shadow: 0 0 60px rgba(201,168,76,0.2);
-}
-.scores-box h2 { color: var(--gold-light); margin-bottom: 0.5rem; }
-.scores-box .final-score {
-  font-size: 2rem;
-  color: var(--gold);
-  margin: 0.5rem 0 1rem;
-  text-shadow: 0 0 20px rgba(201,168,76,0.5);
-}
-
-.scores-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1rem 0;
-  font-size: 0.85rem;
-}
-.scores-table th {
-  color: var(--gold);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0.4rem;
-  border-bottom: 1px solid var(--border);
-}
-.scores-table td { padding: 0.4rem; border-bottom: 1px solid #1f1710; }
-.scores-table tr:last-child td { border-bottom: none; }
-.scores-table .rank { color: var(--text-dim); }
-.scores-table .sc-score { text-align: right; color: var(--gold-light); }
-.scores-table tr.my-score td { color: var(--gold-light); background: rgba(201,168,76,0.08); }
-
-/* ── Scrollbars ────────────────────────────────────────── */
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+:root{color-scheme:dark;--bg:#0d1a2e;--panel:#142744;--panel2:#1b3357;--line:#2c4672;--ink:#eef2f7;--mute:#a7b6cc;--acc:#f4a640;--acc2:#ffd08a;--bad:#ef5b5b;--ok:#7fd1b9}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Philosopher,Georgia,serif;line-height:1.05;margin:0;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 16px;font-weight:600}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--acc);color:#1a1206;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+input{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:#0b1626;padding:0 12px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- ══════════════════ WELCOME SCREEN ═══════════════════ -->
-<div id="welcome">
-  <div class="banner">
-    <div class="banner-corner-tr"></div>
-    <div class="banner-corner-bl"></div>
-    <h1>TAJIKISTAN TRADER</h1>
-    <p class="subtitle">A Trading Journey Across the Pamir Highway</p>
-    <hr class="divider">
-    <p>
-      You have <strong>30 days</strong> and <strong>500 TJS</strong> to make your fortune.<br>
-      Buy cheap, sell dear, survive the mountain roads.
-    </p>
-    <div class="name-form">
-      <label for="merchant-name">YOUR NAME, MERCHANT</label>
-      <input id="merchant-name" type="text" placeholder="Enter your name" maxlength="24" autocomplete="off">
-      <button class="btn btn-gold" onclick="startGame()">Begin the Journey</button>
+<!-- ============ START SCREEN ============ -->
+<style>
+#start{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+#poster{position:relative;height:min(52vh,440px)}
+#poster svg{position:absolute;inset:0;width:100%;height:100%}
+#poster .t{position:absolute;left:0;right:0;top:12%;text-align:center;padding:0 16px}
+#poster h1{font-size:clamp(40px,7vw,72px);color:var(--ink);text-shadow:0 4px 30px #000a}
+#poster p{color:var(--acc2);font-size:18px;margin:10px 0 0}
+#setup{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;max-width:1040px;width:100%;margin:-40px auto 40px;padding:0 16px;position:relative;align-items:start}
+.hs li.none::before{content:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h2{font-size:26px;margin-bottom:12px}
+.lbl{display:block;color:var(--mute);font-size:14px;margin:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 90px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1a1206;border-color:var(--acc)}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+#setup input{width:100%}
+#go{width:100%;margin-top:20px;font-size:18px;min-height:52px}
+.hs{list-style:none;margin:0;padding:0;counter-reset:r}
+.hs li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.hs li::before{counter-increment:r;content:counter(r);color:var(--acc);font-weight:800;width:1.2em}
+.hs li span:first-of-type{flex:1}
+.hs li b{color:var(--acc2)}
+@media(max-width:760px){ #setup{grid-template-columns:minmax(0,1fr);margin-top:-20px}}
+</style>
+<section id="start">
+  <div id="poster">
+    <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1426"/><stop offset="1" stop-color="#2b4a7a"/></linearGradient>
+        <linearGradient id="snow0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d6ea"/></linearGradient>
+      </defs>
+      <rect width="1200" height="440" fill="url(#sky0)"/>
+      <circle cx="960" cy="90" r="38" fill="#fff3d6"/><circle cx="975" cy="82" r="34" fill="#132546" opacity=".18"/>
+      <g fill="#fff" opacity=".7"><circle cx="120" cy="60" r="1.6"/><circle cx="300" cy="110" r="1.2"/><circle cx="520" cy="40" r="1.4"/><circle cx="700" cy="90" r="1"/><circle cx="820" cy="30" r="1.5"/><circle cx="1100" cy="140" r="1.2"/><circle cx="60" cy="170" r="1"/><circle cx="410" cy="170" r="1"/></g>
+      <path d="M0 300 L140 170 L230 240 L360 120 L470 230 L600 140 L720 250 L860 110 L990 230 L1100 160 L1200 230 V440 H0Z" fill="#4a6a9c"/>
+      <path d="M360 120 L330 150 L352 146 L372 158 L392 140Z M860 110 L828 142 L852 138 L870 150 L892 134Z M600 140 L578 162 L600 158 L618 166Z" fill="url(#snow0)"/>
+      <path d="M0 360 L180 250 L300 320 L450 220 L600 330 L760 230 L900 320 L1060 240 L1200 320 V440 H0Z" fill="#2c4672"/>
+      <path d="M450 220 L428 238 L450 236 L470 246 L482 236Z M760 230 L738 250 L760 246 L782 254Z" fill="#dfe8f5" opacity=".85"/>
+      <path d="M0 440 V380 Q300 340 600 380 T1200 370 V440Z" fill="#142744"/>
+      <path d="M-10 420 Q300 360 620 400 T1210 380" fill="none" stroke="#f4a640" stroke-width="3" stroke-dasharray="10 9" opacity=".8"/>
+    </svg>
+    <div class="t">
+      <h1>Tajikistan Trader</h1>
+      <p>A trading journey along the Pamir Highway</p>
     </div>
   </div>
-  <div style="font-size:0.75rem; color:var(--text-dim); text-align:center;">
-    Towns: Dushanbe · Hisor · Vakhsh · Rushan · Khorog · Murghab<br>
-    Goods: Apples · Yak Meat · Cotton · Qurut
+  <div id="setup">
+    <form class="card" id="setupForm" autocomplete="off">
+      <h2>Prepare your caravan</h2>
+      <p class="hint" style="font-size:16px">You have 30 days and 500 TJS. Buy cheap, sell dear and survive the mountain roads. Need more money? The bank lends up to 500 TJS with 10% interest.</p>
+      <label class="lbl" for="n1">Your name, merchant</label>
+      <input id="n1" maxlength="14" placeholder="e.g. Aibek" required>
+      <button class="pri" id="go" type="submit">Begin the journey</button>
+    </form>
+    <aside class="card">
+      <h2>Top 5 merchants</h2>
+      <ol class="hs" id="hsStart"></ol>
+      <p class="hint" style="margin-top:14px">Towns: Dushanbe, Hisor, Vakhsh, Rushan, Khorog, Murghab. Goods: apples, cotton, qurut, yak meat.</p>
+    </aside>
   </div>
-</div>
+</section>
 
-<!-- ═══════════════════ GAME SCREEN ══════════════════════ -->
-<div id="game">
+<!-- ============ GAME SCREEN ============ -->
+<style>
+#game{max-width:1240px;margin:0 auto;padding:0 16px 40px}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px 0;border-bottom:1px solid var(--line)}
+#bar h1{font-size:24px;margin-right:auto}
+.stat{display:flex;flex-direction:column;line-height:1.15}
+.stat small{color:var(--mute);font-size:13px}
+.stat b{font-size:20px}
+.stat b.c{color:var(--acc2)}
+#dayBar{width:120px;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:4px}
+#dayBar i{display:block;height:100%;background:var(--acc);transition:width .6s}
+#mapWrap{position:relative;margin-top:16px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0a1426}
+#map{display:block;width:100%;height:auto}
+#map .town{cursor:pointer}
+#map .town:hover .dot,#map .town:focus .dot{stroke:var(--acc2);stroke-width:4}
+#map .town:focus{outline:none}
+#cart{transition:transform 1s cubic-bezier(.5,0,.3,1)}
+#menu{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#menu button{flex:1 1 120px}
+#menu kbd{font:500 13px "JetBrains Mono",monospace;background:#0b1626;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-right:6px;color:var(--acc2)}
+#menu .q{border-color:#6b2f3a;color:#ffb3b3}
+#grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){ #grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="game" hidden>
+  <header id="bar">
+    <h1>Tajikistan Trader</h1>
+    <div class="stat"><small>Merchant</small><b id="sName"></b></div>
+    <div class="stat"><small id="sDayL">Day</small><b id="sDay"></b><div id="dayBar"><i></i></div></div>
+    <div class="stat"><small>Coins</small><b class="c" id="sCoins"></b></div>
+    <div class="stat"><small>Town</small><b id="sTown"></b></div>
+  </header>
 
-  <!-- Header -->
-  <div id="header">
-    <h1>⛰ TAJIKISTAN TRADER</h1>
-    <div class="header-info">
-      <span>Merchant: <span class="hl" id="hdr-name">—</span></span>
-      <span>Day: <span class="hl" id="hdr-day">1</span> / 30</span>
-      <div class="day-bar-wrap" title="Days remaining">
-        <div class="day-bar" id="day-bar" style="width:3%"></div>
-      </div>
-      <span>Coins: <span class="hl" id="hdr-coins">500</span> TJS</span>
-      <span>Town: <span class="hl" id="hdr-town">Dushanbe</span></span>
-    </div>
+  <div id="mapWrap">
+    <svg id="map" viewBox="0 0 1000 340" role="group" aria-label="Route map of the Pamir Highway. Select a town to travel there.">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1426"/><stop offset="1" stop-color="#25426f"/></linearGradient>
+        <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d6ea"/></linearGradient>
+      </defs>
+      <rect width="1000" height="340" fill="url(#sky)"/>
+      <g fill="#fff" opacity=".6"><circle cx="80" cy="40" r="1.4"/><circle cx="230" cy="70" r="1"/><circle cx="420" cy="30" r="1.3"/><circle cx="640" cy="55" r="1"/><circle cx="760" cy="25" r="1.4"/><circle cx="930" cy="60" r="1.1"/></g>
+      <circle cx="880" cy="58" r="22" fill="#fff3d6"/>
+      <path d="M0 250 L120 200 L220 230 L380 150 L470 170 L600 95 L700 120 L820 50 L920 80 L1000 60 V340 H0Z" fill="#3e5f92"/>
+      <path d="M820 50 L796 72 L816 70 L832 80 L846 68Z M600 95 L578 116 L598 112 L614 122 L626 112Z M380 150 L364 166 L380 163 L396 170Z" fill="url(#snow)"/>
+      <path d="M0 300 L150 260 L300 290 L460 220 L560 250 L700 170 L800 200 L900 140 L1000 160 V340 H0Z" fill="#2a4370"/>
+      <path d="M900 140 L882 156 L900 154 L916 162 L926 154Z M700 170 L684 186 L700 183 L716 190Z" fill="#dfe8f5" opacity=".85"/>
+      <path d="M0 340 V316 Q250 296 500 314 T1000 300 V340Z" fill="#142744"/>
+      <polyline id="road" fill="none" stroke="#f4a640" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+      <g id="towns"></g>
+      <g id="cart">
+        <ellipse cx="0" cy="16" rx="30" ry="4" fill="#000" opacity=".35"/>
+        <rect x="6" y="-8" width="26" height="16" rx="3" fill="#8a5a2b"/>
+        <rect x="6" y="-8" width="26" height="5" rx="2" fill="#b07a40"/>
+        <circle cx="13" cy="10" r="6" fill="#3b2a1a" stroke="#d9b27a" stroke-width="2"/>
+        <circle cx="27" cy="10" r="6" fill="#3b2a1a" stroke="#d9b27a" stroke-width="2"/>
+        <path d="M-26 -4 Q-24 -16 -8 -14 Q6 -14 6 -2 Q6 6 -4 6 L-22 6 Q-28 4 -26 -4Z" fill="#3a2b22"/>
+        <path d="M-24 -8 Q-24 -18 -10 -16" fill="none" stroke="#5a4334" stroke-width="3"/>
+        <rect x="-22" y="4" width="4" height="10" fill="#2a1f18"/><rect x="-4" y="4" width="4" height="10" fill="#2a1f18"/>
+        <circle cx="-28" cy="-6" r="6" fill="#3a2b22"/>
+        <path d="M-32 -11 Q-38 -18 -33 -21 M-25 -11 Q-21 -19 -25 -22" fill="none" stroke="#efe3c8" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="-31" cy="-6" r="1.2" fill="#fff"/>
+        <path d="M6 -6 L-6 -6" stroke="#d9b27a" stroke-width="2"/>
+      </g>
+    </svg>
   </div>
 
-  <!-- Main 3-column layout -->
-  <div id="main">
+  <nav id="menu" aria-label="Main menu">
+    <button data-k="1"><kbd>1</kbd>Market</button>
+    <button data-k="2"><kbd>2</kbd>Buy</button>
+    <button data-k="3"><kbd>3</kbd>Sell</button>
+    <button data-k="4"><kbd>4</kbd>Travel</button>
+    <button data-k="5" class="q"><kbd>5</kbd>Quit</button>
+  </nav>
 
-    <!-- Left: status -->
-    <div class="panel" id="status-panel">
-      <div class="panel-title">Merchant Status</div>
-
-      <div class="coins-display">
-        <span id="coins-val">500</span>
-        <span class="currency"> TJS</span>
-      </div>
-
-      <div class="cargo-meter">
-        <span id="cargo-used">0</span>/<span id="cargo-max">20</span>
-        <div class="cargo-bar-wrap">
-          <div class="cargo-bar" id="cargo-bar" style="width:0%"></div>
+  <div id="grid">
+    <!-- market -->
+    <style>
+    #market .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+    #market h2{font-size:28px}
+    #goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+    .good{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+    .good .top{display:flex;align-items:center;gap:10px}
+    .good svg{width:40px;height:40px;flex:none}
+    .good h3{font-size:20px}
+    .good .pr{font-size:30px;font-weight:800;line-height:1}
+    .good .pr small{font-size:14px;color:var(--mute);font-weight:600}
+    .tag{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;width:max-content}
+    .tag.lo{background:var(--ok);color:#06231b}.tag.hi{background:var(--acc);color:#1a1206}.tag.mid{border:1px solid var(--line);color:var(--mute)}
+    .tag.rum{background:#6d4bd1;color:#fff}
+    .own{font-size:14px;color:var(--mute)}
+    .own b{color:var(--ink)}
+    .qty{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:6px}
+    .qty input{text-align:center;padding:0 4px;width:100%}
+    .qty button{padding:0}
+    .qty input{appearance:textfield}
+    .qty input::-webkit-inner-spin-button{display:none}
+    .qty .mx{padding:0 10px;font-size:14px}
+    .act{width:100%}
+    .act.s{background:var(--ok);color:#06231b;border-color:var(--ok)}
+    </style>
+    <section class="card" id="market">
+      <div class="head">
+        <h2 id="mTitle">Market</h2>
+        <div class="seg" id="tradeSeg" style="min-width:220px">
+          <button type="button" data-v="buy" aria-pressed="true">Buy</button>
+          <button type="button" data-v="sell" aria-pressed="false">Sell</button>
         </div>
       </div>
+      <div id="goods"></div>
+    </section>
 
-      <div class="cargo-list" id="cargo-list">
-        <!-- filled by JS -->
+    <!-- side -->
+    <style>
+    #side{display:flex;flex-direction:column;gap:16px}
+    #side h2{font-size:22px;margin-bottom:10px}
+    .meter{height:12px;border-radius:6px;background:#0b1626;overflow:hidden;margin:6px 0}
+    .meter i{display:block;height:100%;background:var(--acc);transition:width .4s}
+    .row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:15px}
+    .row span{color:var(--mute)}
+    .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .btns button{flex:1 1 120px}
+    </style>
+    <aside id="side">
+      <div class="card">
+        <h2>Cargo</h2>
+        <div class="row"><span>Load</span><b id="cLoad"></b></div>
+        <div class="meter"><i id="cMeter"></i></div>
+        <div id="cList"></div>
       </div>
-
-      <div class="price-hint" id="price-hint">
-        Open the Market to see today's prices.
+      <div class="card">
+        <h2>Bank</h2>
+        <div class="row"><span>You owe</span><b id="debt"></b></div>
+        <p class="hint">Borrow 100 TJS and pay back 110 before the last day. You can borrow up to 500 TJS. Unpaid debt is taken from your final score.</p>
+        <div class="btns"><button id="borrow">Borrow 100</button><button id="repay">Repay</button></div>
       </div>
-    </div>
-
-    <!-- Centre: log + actions -->
-    <div class="panel" id="centre">
-
-      <div id="log">
-        <!-- messages appear here -->
-      </div>
-
-      <div id="actions">
-        <div class="action-buttons">
-          <button class="btn" onclick="showMarket()">1. Market</button>
-          <button class="btn" onclick="showBuyForm()">2. Buy</button>
-          <button class="btn" onclick="showSellForm()">3. Sell</button>
-          <button class="btn" onclick="showTravelForm()">4. Travel</button>
-          <button class="btn btn-danger btn-sm" onclick="quitGame()">5. Quit</button>
-        </div>
-
-        <div id="error-msg"></div>
-
-        <!-- Buy form -->
-        <div class="action-form" id="buy-form">
-          <div class="form-row">
-            <label>Item</label>
-            <select id="buy-item"></select>
-          </div>
-          <div class="form-row">
-            <label>Amount</label>
-            <input id="buy-amount" type="number" min="1" value="1" style="width:80px">
-            <span style="font-size:0.75rem;color:var(--text-dim)" id="buy-cost-preview"></span>
-          </div>
-          <div class="form-row">
-            <button class="btn btn-gold btn-sm" onclick="doBuy()">Buy</button>
-            <button class="btn btn-sm" onclick="closeForm()">Cancel</button>
-          </div>
-        </div>
-
-        <!-- Sell form -->
-        <div class="action-form" id="sell-form">
-          <div class="form-row">
-            <label>Item</label>
-            <select id="sell-item"></select>
-          </div>
-          <div class="form-row">
-            <label>Amount</label>
-            <input id="sell-amount" type="number" min="1" value="1" style="width:80px">
-            <span style="font-size:0.75rem;color:var(--text-dim)" id="sell-earn-preview"></span>
-          </div>
-          <div class="form-row">
-            <button class="btn btn-gold btn-sm" onclick="doSell()">Sell</button>
-            <button class="btn btn-sm" onclick="closeForm()">Cancel</button>
-          </div>
-        </div>
-
-        <!-- Travel form -->
-        <div class="action-form" id="travel-form">
-          <div class="form-row" style="flex-direction:column; align-items:flex-start; gap:0.4rem">
-            <label style="min-width:auto">Choose destination:</label>
-            <div class="travel-towns" id="travel-towns"></div>
-          </div>
-          <div class="form-row">
-            <button class="btn btn-sm" onclick="closeForm()">Cancel</button>
-          </div>
-        </div>
-
-      </div><!-- /actions -->
-    </div><!-- /centre -->
-
-    <!-- Right: map -->
-    <div class="panel" id="map-panel">
-      <div class="panel-title">Route Map</div>
-      <div class="route" id="route-map">
-        <!-- filled by JS -->
-      </div>
-      <div class="distance-note">
-        Moving one town takes 1 day.<br>
-        You can skip towns in one trip.
-      </div>
-    </div>
-
-  </div><!-- /main -->
-</div><!-- /game -->
-
-<!-- High scores overlay -->
-<div id="scores-overlay">
-  <div class="scores-box">
-    <h2>Journey Complete!</h2>
-    <div class="final-score" id="final-score-val">0 TJS</div>
-    <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:0.5rem">Your final fortune</p>
-    <table class="scores-table">
-      <thead><tr><th>#</th><th style="text-align:left">Merchant</th><th>Score</th></tr></thead>
-      <tbody id="scores-body"></tbody>
-    </table>
-    <button class="btn btn-gold" style="margin-top:1rem" onclick="newGame()">Play Again</button>
+    </aside>
   </div>
-</div>
+
+  <!-- journal -->
+  <style>
+  #journal{margin-top:16px}
+  #journal h2{font-size:22px;margin-bottom:8px}
+  #log{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;font-size:15px}
+  #log li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+  #log li small{color:var(--mute)}
+  #log li.bad{color:#ffb3b3}#log li.win{color:var(--acc2)}#log li.info{color:#c9b8ff}
+  </style>
+  <section class="card" id="journal">
+    <h2>Journal</h2>
+    <ul id="log" aria-live="polite"></ul>
+  </section>
+</section>
+
+<!-- ============ MODALS ============ -->
+<style>
+.ov{position:fixed;inset:0;background:#050b16cc;display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;max-width:520px;width:100%;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.modal h2{font-size:30px;margin-bottom:8px}
+.modal p{color:var(--mute);margin:0 0 12px}
+.tlist{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+.tlist button{width:100%;display:flex;justify-content:space-between;text-align:left}
+.tlist button small{color:var(--mute);font-weight:400}
+.evArt{width:100%;height:120px;border-radius:12px;margin-bottom:14px;display:block}
+.big{font-family:Philosopher,serif;font-size:52px;color:var(--acc2);line-height:1}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);color:#1a1206;font-weight:800;border-radius:999px;padding:10px 20px;z-index:20;transition:opacity .3s;pointer-events:none}
+</style>
+<div class="ov" id="ovTravel" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="tvH">
+  <h2 id="tvH">Where to?</h2>
+  <p>Each town along the route takes one day. You can skip towns in one trip.</p>
+  <ul class="tlist" id="tList"></ul>
+  <button id="tvCancel" style="width:100%">Stay here</button>
+</div></div>
+
+<div class="ov" id="ovEvent" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="evH">
+  <svg class="evArt" id="evArt" viewBox="0 0 480 120" preserveAspectRatio="xMidYMid slice"></svg>
+  <h2 id="evH"></h2>
+  <p id="evP"></p>
+  <button class="pri" id="evOk" style="width:100%">Continue</button>
+</div></div>
+
+<div class="ov" id="ovQuit" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="qH">
+  <h2 id="qH">End the journey?</h2>
+  <p id="qP">Your cargo will be counted at today's prices.</p>
+  <div class="btns"><button id="qNo">Keep trading</button><button class="pri" id="qYes">End journey</button></div>
+</div></div>
+
+<div class="ov" id="ovEnd" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="eH" style="max-width:620px">
+  <h2 id="eH">The journey is over!</h2>
+  <div id="eBody"></div>
+  <h2 style="font-size:22px;margin:18px 0 8px">Top 5 merchants</h2>
+  <ol class="hs" id="hsEnd"></ol>
+  <button class="pri" id="again" style="width:100%;margin-top:18px">Play again</button>
+</div></div>
+
+<div id="toast" style="opacity:0"></div>
 
 <script>
-// ── State ─────────────────────────────────────────────────
-let gs = null;   // game snapshot from server
-let marketOpen = false;
+// Display code only. All game rules are in Python (silk_road.py and app.py).
+// Written by Rizvon Navruzov.
+{
+const ALT = [800, 850, 420, 1960, 2200, 3650];            // metres, for the map only
+const TOWNS = ["Dushanbe","Hisor","Vakhsh","Rushan","Khorog","Murghab"];
+const GOODS = ["apples","yak_meat","cotton","qurut"];    // order of the cards
+const X = [80, 250, 420, 590, 760, 920];
+const Y = ALT.map(a => Math.round(292 - a / 3650 * 190));
+const KIND = {danger:"bad", success:"win", gold:"win", info:"info"};   // journal colours
 
-// ── Helpers ───────────────────────────────────────────────
-async function api(path, body = null) {
-  const opts = body
-    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-    : { method: 'GET' };
-  const r = await fetch(path, opts);
-  return r.json();
+let S = null;           // last snapshot from the server
+let trade = "buy";
+let note = null;        // error or market line shown on top of the journal
+let busy = false;       // true while waiting for the server
+let evQueue = [];       // road events still to show
+let ending = null;      // final result, shown after the events
+
+// Short way to find an element. Rizvon Navruzov.
+const $ = id => document.getElementById(id);
+// Makes text safe to put into HTML. Rizvon Navruzov.
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Shows yak_meat as "yak meat". Rizvon Navruzov.
+const nm = s => s.replaceAll("yak_meat", "yak meat");
+// Same, with a capital first letter. Rizvon Navruzov.
+const cap = s => { s = nm(s); return s[0].toUpperCase() + s.slice(1); };
+
+// Sends a request to Flask and returns the answer. Rizvon Navruzov.
+async function api(path, body){
+  try {
+    const options = body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+    const response = await fetch(path, options);
+    return await response.json();
+  } catch {
+    return {error:"Cannot reach the server. Is app.py still running?"};
+  }
+}
+// Shows a short message at the bottom of the screen. Rizvon Navruzov.
+function toast(text){
+  $("toast").textContent = text; $("toast").style.opacity = 1;
+  setTimeout(() => $("toast").style.opacity = 0, 4000);
+}
+// Does one game action and redraws the page. Rizvon Navruzov.
+async function act(path, body){
+  if (busy) return null;
+  busy = true;
+  const data = await api(path, body);
+  busy = false;
+  if (data.error) { note = {text:data.error, kind:"bad"}; render(); return null; }
+  note = null; S = data; render();
+  return data;
 }
 
-function $(id) { return document.getElementById(id); }
-
-function setError(msg) { $('error-msg').textContent = msg; }
-function clearError()  { $('error-msg').textContent = ''; }
-
-function closeForm() {
-  ['buy-form','sell-form','travel-form'].forEach(id => $( id).classList.remove('visible'));
-  marketOpen = false;
-  clearError();
+// Fills a Top 5 list. Rizvon Navruzov.
+async function showHighScores(el){
+  const scores = await api("/api/high_scores");
+  if (!Array.isArray(scores)) return toast(scores.error);
+  el.innerHTML = scores.length ? scores.map(s => `<li><span>${esc(s.name)}</span><b>${esc(s.score)} TJS</b></li>`).join("") : `<li class="none">No high scores yet.</li>`;
 }
-
-// ── Start / New Game ──────────────────────────────────────
-async function startGame() {
-  const name = $('merchant-name').value.trim() || 'Merchant';
-  const data = await api('/api/start', { name });
-  gs = data;
-  $('welcome').style.display = 'none';
-  $('game').style.display = 'flex';
-  applyState(data);
-}
-
-function newGame() {
-  $('scores-overlay').classList.remove('visible');
-  $('game').style.display = 'none';
-  $('welcome').style.display = 'flex';
-  $('merchant-name').value = '';
-  $('log').innerHTML = '';
-}
-
-// ── Apply state from server ───────────────────────────────
-function applyState(data) {
-  gs = data;
-  if (!data.started) return;
-
+// Shows the end screen with the score breakdown. Rizvon Navruzov.
+async function showEnd(data){
   const p = data.player;
-  const used = p.cargo_used;
-  const pct = (used / data.cargo_limit) * 100;
-
-  // Header
-  $('hdr-name').textContent  = p.name;
-  $('hdr-day').textContent   = p.day;
-  $('hdr-coins').textContent = p.coins;
-  $('hdr-town').textContent  = p.town;
-  $('day-bar').style.width   = Math.min(100, (p.day / data.max_days) * 100) + '%';
-
-  // Status panel
-  $('coins-val').textContent = p.coins;
-  $('cargo-used').textContent = used;
-  $('cargo-max').textContent  = data.cargo_limit;
-  const bar = $('cargo-bar');
-  bar.style.width = pct + '%';
-  bar.className = 'cargo-bar' + (pct >= 100 ? ' full' : '');
-
-  // Cargo list
-  const cargoHtml = Object.entries(p.cargo).map(([item, qty]) => `
-    <div class="cargo-item">
-      <span class="item-name">${itemLabel(item)}</span>
-      <span class="item-qty ${qty > 0 ? 'nonzero' : ''}">${qty} kg</span>
-    </div>`).join('');
-  $('cargo-list').innerHTML = cargoHtml;
-
-  // Price hint in status panel
-  if (data.prices) {
-    const lines = Object.entries(data.prices)
-      .map(([item, price]) => `${itemLabel(item)}: ${price} TJS`).join(' · ');
-    $('price-hint').textContent = `Current prices in ${p.town}: ${lines}`;
-  }
-
-  // Message log — only add new messages
-  appendMessages(data.messages);
-
-  // Map
-  renderMap(p.town);
-
-  // Update open forms
-  if ($('buy-form').classList.contains('visible'))  populateBuyForm();
-  if ($('sell-form').classList.contains('visible')) populateSellForm();
-
-  // Game over?
-  if (data.game_over) {
-    showScores(data);
-  }
+  $("eH").textContent = `The journey is over, ${p.name}!`;
+  $("eBody").innerHTML = `<div class="big">${data.score} TJS</div>
+    <div class="row"><span>Coins</span><b>${p.coins}</b></div>
+    <div class="row"><span>Cargo at ${esc(p.town)} prices</span><b>+${data.cargo_value}</b></div>
+    <div class="row"><span>Unpaid debt</span><b>${p.debt ? "−" + p.debt : 0}</b></div>`;
+  await showHighScores($("hsEnd"));
+  $("ovEnd").hidden = false; $("again").focus();
 }
 
-let lastMsgCount = 0;
-function appendMessages(messages) {
-  const log = $('log');
-  if (messages.length > lastMsgCount) {
-    messages.slice(lastMsgCount).forEach(m => {
-      const div = document.createElement('div');
-      div.className = 'log-msg ' + (m.kind || 'info');
-      div.textContent = m.text;
-      log.appendChild(div);
-    });
-    lastMsgCount = messages.length;
-    log.scrollTop = log.scrollHeight;
-  }
+/* ---------- Rendering ---------- */
+const ICON = {
+  apples:`<svg viewBox="0 0 40 40"><path d="M20 12c-4-3-12-2-12 8 0 8 6 14 9 14 2 0 2-1 3-1s1 1 3 1c3 0 9-6 9-14 0-10-8-11-12-8z" fill="#d9363e"/><path d="M14 16c-2 2-2 6-1 8" stroke="#ff8a8f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 12c0-3 1-5 3-6" stroke="#6b4423" stroke-width="2" fill="none"/><path d="M22 9c3-3 7-2 8 0-3 2-6 2-8 0z" fill="#5fae5a"/></svg>`,
+  cotton:`<svg viewBox="0 0 40 40"><path d="M20 34v-8" stroke="#7a5a3a" stroke-width="2"/><circle cx="14" cy="20" r="7" fill="#f4f6fa"/><circle cx="26" cy="20" r="7" fill="#f4f6fa"/><circle cx="20" cy="13" r="7" fill="#fff"/><circle cx="20" cy="22" r="6" fill="#e3e9f2"/><path d="M12 27l8-2 8 2" stroke="#6b4b2f" stroke-width="2" fill="none"/></svg>`,
+  qurut:`<svg viewBox="0 0 40 40"><circle cx="13" cy="24" r="7" fill="#efe7d4"/><circle cx="27" cy="24" r="7" fill="#e6dcc3"/><circle cx="20" cy="14" r="7" fill="#f7f1e2"/><circle cx="18" cy="12" r="2" fill="#fff"/><circle cx="11" cy="22" r="1.6" fill="#fff"/></svg>`,
+  yak_meat:`<svg viewBox="0 0 40 40"><path d="M8 20c0-8 10-12 18-9 6 2 8 8 5 13-3 6-12 8-17 5-4-2-6-5-6-9z" fill="#b8443f"/><path d="M12 20c2-4 8-6 13-4" stroke="#f0b6b0" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="27" cy="22" r="3" fill="#f6e7da"/></svg>`
+};
+// Moves the yak cart to a town. Rizvon Navruzov.
+function moveCart(i, instant){
+  const c = $("cart");
+  if (instant) { c.style.transition = "none"; requestAnimationFrame(() => c.style.transition = ""); }
+  c.style.transform = `translate(${X[i]}px, ${Y[i] - 26}px)`;
 }
-
-function renderMap(currentTown) {
-  const towns = gs ? gs.towns : [];
-  let html = '';
-  towns.forEach((town, i) => {
-    const isCurrent = town === currentTown;
-    const cls = isCurrent ? 'current' : '';
-    html += `<div class="route-town ${cls}"><div class="dot"></div>${town}</div>`;
-    if (i < towns.length - 1) html += `<div class="route-line"></div>`;
-  });
-  $('route-map').innerHTML = html;
+// Draws the road and the towns. Rizvon Navruzov.
+function renderMap(){
+  const p = S.player, here = TOWNS.indexOf(p.town);
+  $("road").setAttribute("points", X.map((x, i) => `${x},${Y[i]}`).join(" "));
+  $("towns").innerHTML = TOWNS.map((t, i) => {
+    const d = Math.abs(i - here);
+    return `<g class="town" tabindex="0" role="button" data-t="${t}" aria-label="${t}${i === here ? ", you are here" : `, ${d} day${d > 1 ? "s" : ""} away`}">
+      <circle class="dot" cx="${X[i]}" cy="${Y[i]}" r="${i === here ? 11 : 8}" fill="${i === here ? "#f4a640" : "#142744"}" stroke="#ffd08a" stroke-width="3"/>
+      <text x="${X[i]}" y="${Y[i] + 30}" text-anchor="middle" fill="#eef2f7" font-family="Philosopher,serif" font-size="19" font-weight="700">${t}</text>
+      <text x="${X[i]}" y="${Y[i] + 47}" text-anchor="middle" fill="#a7b6cc" font-size="13">${ALT[i]} m${i === here ? "" : ` · ${d}d`}</text>
+    </g>`;
+  }).join("");
 }
-
-function itemLabel(item) {
-  return item.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
-}
-
-// ── Market ────────────────────────────────────────────────
-function showMarket() {
-  closeForm();
-  if (!gs || !gs.prices) return;
-  marketOpen = true;
-
-  const town = gs.player.town;
-  const base = gs.base_prices[town];
-  const rows = Object.entries(gs.prices).map(([item, price]) => {
-    const bp = base[item];
-    const diff = price - bp;
-    let cmp = '';
-    if (diff > 0)      cmp = `<span class="cmp up">▲ ${diff}</span>`;
-    else if (diff < 0) cmp = `<span class="cmp down">▼ ${Math.abs(diff)}</span>`;
-    return `<tr>
-      <td>${itemLabel(item)}</td>
-      <td class="price-cell">${price} TJS ${cmp}</td>
-    </tr>`;
-  }).join('');
-
-  const tableHtml = `
-    <div class="log-msg info" style="padding:0.6rem 0.8rem">
-      <strong>Market in ${town}</strong>
-      <table class="market-table" style="margin-top:0.3rem">
-        <thead><tr><th>Good</th><th style="text-align:right">Price / kg</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
+// Redraws the game screen from the last snapshot. Rizvon Navruzov.
+function render(){
+  if (!S || !S.started) return;
+  const p = S.player;
+  $("sName").textContent = p.name;
+  $("sDay").textContent = `${Math.min(p.day, S.max_days)} / ${S.max_days}`;
+  $("dayBar").firstElementChild.style.width = Math.min(100, p.day / S.max_days * 100) + "%";
+  $("sCoins").textContent = `${p.coins} TJS`;
+  $("sTown").textContent = p.town;
+  renderMap();
+  moveCart(TOWNS.indexOf(p.town));
+  $("mTitle").textContent = `Market in ${p.town}`;
+  [...$("tradeSeg").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.v === trade));
+  const space = S.cargo_limit - p.cargo_used;
+  $("goods").innerHTML = GOODS.map(g => {
+    const pr = S.prices[g], base = S.base_prices[p.town][g];
+    const avgAll = S.towns.reduce((s, t) => s + S.base_prices[t][g], 0) / S.towns.length;
+    const tag = pr < avgAll * 0.85 ? `<span class="tag lo">Cheap here</span>` : pr > avgAll * 1.15 ? `<span class="tag hi">Sells high</span>` : `<span class="tag mid">Fair price</span>`;
+    const max = trade === "buy" ? Math.max(0, Math.min(space, Math.floor(p.coins / pr))) : p.cargo[g];
+    return `<div class="good" data-g="${g}">
+      <div class="top">${ICON[g]}<h3>${cap(g)}</h3></div>
+      <div class="pr">${pr} <small>TJS / kg · ${pr > base ? "▲" : pr < base ? "▼" : "="} usual ${base}</small></div>
+      ${tag}
+      <div class="own">You have <b>${p.cargo[g]}</b></div>
+      <div class="qty"><button type="button" data-a="dec" aria-label="Less">−</button><input id="q-${g}" type="number" inputmode="numeric" min="0" value="${Math.min(max, 1)}" aria-label="How many kg of ${nm(g)}"><button type="button" data-a="inc" aria-label="More">+</button><button type="button" class="mx" data-a="max" data-max="${max}">Max ${max}</button></div>
+      <button class="act ${trade === "sell" ? "s" : "pri"}" data-a="go" ${max ? "" : "disabled"}>${trade === "buy" ? "Buy" : "Sell"}</button>
     </div>`;
-
-  const log = $('log');
-  const el = document.createElement('div');
-  el.innerHTML = tableHtml;
-  el.style.animation = 'fadeIn 0.2s ease';
-  log.appendChild(el);
-  log.scrollTop = log.scrollHeight;
+  }).join("");
+  $("cLoad").textContent = `${p.cargo_used} / ${S.cargo_limit}`;
+  $("cMeter").style.width = p.cargo_used / S.cargo_limit * 100 + "%";
+  $("cList").innerHTML = GOODS.map(g => `<div class="row"><span>${cap(g)}</span><b>${p.cargo[g]} kg</b></div>`).join("");
+  $("debt").textContent = `${p.debt} TJS`;
+  $("repay").disabled = !p.debt;
+  $("borrow").disabled = p.debt + S.loan_payback > S.max_debt;
+  // newest message first
+  const lines = S.messages.map(m => ({day:`Day ${m.day}`, text:m.text, kind:KIND[m.kind]})).reverse();
+  if (note) lines.unshift({day:`Day ${Math.min(p.day, S.max_days)}`, text:note.text, kind:note.kind});
+  $("log").innerHTML = lines.map(l => `<li class="${l.kind}"><small>${esc(l.day)}</small><span>${esc(nm(l.text))}</span></li>`).join("");
 }
 
-// ── Buy ───────────────────────────────────────────────────
-function showBuyForm() {
-  closeForm();
-  populateBuyForm();
-  $('buy-form').classList.add('visible');
-}
-
-function populateBuyForm() {
-  if (!gs || !gs.prices) return;
-  const sel = $('buy-item');
-  const current = sel.value;
-  sel.innerHTML = Object.entries(gs.prices).map(([item, price]) =>
-    `<option value="${item}" ${item === current ? 'selected' : ''}>${itemLabel(item)} (${price} TJS)</option>`
-  ).join('');
-  updateBuyCost();
-}
-
-function updateBuyCost() {
-  if (!gs || !gs.prices) return;
-  const item = $('buy-item').value;
-  const amount = parseInt($('buy-amount').value) || 0;
-  const price = gs.prices[item] || 0;
-  const cost = amount * price;
-  $('buy-cost-preview').textContent = cost > 0 ? `= ${cost} TJS total` : '';
-}
-
-$('buy-item').addEventListener('change', updateBuyCost);
-$('buy-amount').addEventListener('input', updateBuyCost);
-
-async function doBuy() {
-  clearError();
-  const item   = $('buy-item').value;
-  const amount = parseInt($('buy-amount').value);
-  if (!item || amount < 1) { setError('Enter a valid amount.'); return; }
-  const data = await api('/api/buy', { item, amount });
-  if (data.error) { setError(data.error); return; }
-  closeForm();
-  applyState(data);
-}
-
-// ── Sell ──────────────────────────────────────────────────
-function showSellForm() {
-  closeForm();
-  populateSellForm();
-  $('sell-form').classList.add('visible');
-}
-
-function populateSellForm() {
-  if (!gs || !gs.prices) return;
-  const cargo  = gs.player.cargo;
-  const prices = gs.prices;
-  const sel = $('sell-item');
-  const current = sel.value;
-  sel.innerHTML = Object.entries(cargo)
-    .filter(([, qty]) => qty > 0)
-    .map(([item, qty]) =>
-      `<option value="${item}" ${item === current ? 'selected' : ''}>${itemLabel(item)} (${qty} kg, ${prices[item]} TJS each)</option>`
-    ).join('');
-  if (!sel.innerHTML) {
-    sel.innerHTML = '<option value="">— nothing to sell —</option>';
+/* ---------- Event art ---------- */
+const ART = {
+  bandits:`<rect width="480" height="120" fill="#2a1520"/><path d="M0 120 L120 50 L220 100 L340 40 L480 110 V120Z" fill="#40202c"/><g fill="#0d0a10"><circle cx="200" cy="60" r="12"/><path d="M186 72 h28 l6 40 h-40z"/><circle cx="280" cy="64" r="11"/><path d="M267 75 h26 l5 37 h-36z"/></g><rect x="190" y="56" width="20" height="5" fill="#ef5b5b"/><rect x="271" y="60" width="18" height="5" fill="#ef5b5b"/>`,
+  storm:`<rect width="480" height="120" fill="#1c2a40"/><path d="M0 120 L140 30 L240 90 L360 20 L480 100 V120Z" fill="#dfe8f5"/><g stroke="#fff" stroke-width="2" opacity=".7">${Array.from({length:30}, (_, i) => `<line x1="${i * 17}" y1="${(i * 37) % 100}" x2="${i * 17 - 6}" y2="${(i * 37) % 100 + 10}"/>`).join("")}</g>`,
+  traveller:`<rect width="480" height="120" fill="#24406b"/><circle cx="400" cy="30" r="16" fill="#fff3d6"/><path d="M0 120 Q240 70 480 120Z" fill="#142744"/><circle cx="240" cy="62" r="9" fill="#f0c9a0"/><path d="M228 72 h24 l4 34 h-32z" fill="#6d4bd1"/><path d="M252 76 l18 26" stroke="#8a5a2b" stroke-width="4"/>`,
+  found:`<rect width="480" height="120" fill="#24406b"/><path d="M0 120 Q240 80 480 120Z" fill="#142744"/><path d="M0 112 H480" stroke="#f4a640" stroke-width="3" stroke-dasharray="9 8"/><rect x="200" y="70" width="44" height="34" rx="4" fill="#8a5a2b"/><rect x="200" y="70" width="44" height="9" fill="#b07a40"/><circle cx="262" cy="96" r="9" fill="#d9363e"/><circle cx="276" cy="100" r="7" fill="#efe7d4"/>`,
+  skies:`<rect width="480" height="120" fill="#3d7bd1"/><circle cx="380" cy="34" r="20" fill="#ffe7a3"/><path d="M0 120 L120 40 L220 100 L330 30 L480 110 V120Z" fill="#eef4fb"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M40 40 H120"/><path d="M60 56 H150"/><path d="M30 72 H100"/></g>`
+};
+// word in the server message -> picture and title of the pop-up
+const EVENTS = [
+  ["Bandits", "bandits", "Bandits on the mountain pass!"],
+  ["storm", "storm", "A mountain storm!"],
+  ["traveller", "traveller", "A stranded traveller"],
+  ["abandoned", "found", "Goods by the roadside!"],
+  ["Clear Pamir", "skies", "Clear Pamir skies!"],
+];
+// Shows the next road event, then the end screen if the game is over. Rizvon Navruzov.
+function showNextEvent(){
+  const text = evQueue.shift();
+  if (!text) {
+    $("ovEvent").hidden = true;
+    if (ending) { showEnd(ending); ending = null; }
+    return;
   }
-  updateSellEarn();
+  const ev = EVENTS.find(e => text.includes(e[0]));
+  if (!ev) return showNextEvent();
+  $("evArt").innerHTML = ART[ev[1]]; $("evH").textContent = ev[2]; $("evP").textContent = nm(text);
+  $("ovEvent").hidden = false; $("evOk").focus();
 }
 
-function updateSellEarn() {
-  if (!gs || !gs.prices) return;
-  const item   = $('sell-item').value;
-  const amount = parseInt($('sell-amount').value) || 0;
-  const price  = gs.prices[item] || 0;
-  const earn   = amount * price;
-  $('sell-earn-preview').textContent = earn > 0 ? `= ${earn} TJS` : '';
+/* ---------- UI actions ---------- */
+// Opens the travel dialog. Rizvon Navruzov.
+function openTravel(pre){
+  const p = S.player, here = TOWNS.indexOf(p.town);
+  $("tList").innerHTML = TOWNS.map((t, i) => {
+    const d = Math.abs(i - here), late = p.day + d > S.max_days;
+    return `<li><button data-t="${t}" ${i === here ? "disabled" : ""} ${t === pre ? 'class="pri"' : ""}><span>${i + 1}. ${t}</span><small>${i === here ? "you are here" : `${d} day${d > 1 ? "s" : ""}${late ? " · ends the journey" : ""}`}</small></button></li>`;
+  }).join("");
+  $("ovTravel").hidden = false;
+  ($("tList").querySelector(".pri") || $("tList").querySelector("button:not(:disabled)")).focus();
+}
+// Travels, then shows what happened on the road. Rizvon Navruzov.
+async function doTravel(t){
+  $("ovTravel").hidden = true;
+  const data = await act("/api/travel", {town:t});
+  if (!data) return;
+  evQueue = data.events;
+  ending = data.game_over ? data : null;
+  showNextEvent();
+}
+// Ends the journey early. Rizvon Navruzov.
+async function doQuit(){
+  $("ovQuit").hidden = true;
+  const data = await act("/api/quit", {});
+  if (data) showEnd(data);
+}
+// Handles menu choices 1 to 5. Rizvon Navruzov.
+function menu(k){
+  if (!S || !S.started || S.game_over || busy) return;
+  if (!$("ovTravel").hidden || !$("ovEvent").hidden || !$("ovQuit").hidden) return;
+  if (k === "1") note = {text:`Market in ${S.player.town}: ` + GOODS.map(g => `${nm(g)} ${S.prices[g]}`).join(" · ") + " TJS", kind:""};
+  if (k === "2" || k === "3") trade = k === "2" ? "buy" : "sell";
+  if (k === "4") return openTravel();
+  if (k === "5") { $("ovQuit").hidden = false; $("qNo").focus(); return; }
+  render();
+  $("market").scrollIntoView({behavior:"smooth", block:"start"});
+}
+// Switches from the start screen to the game screen. Rizvon Navruzov.
+function showGame(){
+  $("start").hidden = true; $("game").hidden = false;
+  moveCart(TOWNS.indexOf(S.player.town), true); render(); window.scrollTo(0, 0);
 }
 
-$('sell-item').addEventListener('change', updateSellEarn);
-$('sell-amount').addEventListener('input', updateSellEarn);
-
-async function doSell() {
-  clearError();
-  const item   = $('sell-item').value;
-  const amount = parseInt($('sell-amount').value);
-  if (!item || amount < 1) { setError('Enter a valid amount.'); return; }
-  const data = await api('/api/sell', { item, amount });
-  if (data.error) { setError(data.error); return; }
-  closeForm();
-  applyState(data);
-}
-
-// ── Travel ────────────────────────────────────────────────
-function showTravelForm() {
-  closeForm();
-  if (!gs) return;
-  const towns = gs.towns;
-  const current = gs.player.town;
-  const html = towns.map(town => {
-    const days = Math.abs(towns.indexOf(town) - towns.indexOf(current));
-    const isCur = town === current;
-    return `<button class="town-btn ${isCur ? 'current' : ''}"
-      onclick="doTravel('${town}')"
-      ${isCur ? 'disabled' : ''}>
-      ${town}${!isCur ? ` <span style="font-size:0.7rem;opacity:0.7">(${days}d)</span>` : ''}
-    </button>`;
-  }).join('');
-  $('travel-towns').innerHTML = html;
-  $('travel-form').classList.add('visible');
-}
-
-async function doTravel(town) {
-  clearError();
-  const data = await api('/api/travel', { town });
-  if (data.error) { setError(data.error); return; }
-  closeForm();
-  applyState(data);
-}
-
-// ── Quit ──────────────────────────────────────────────────
-async function quitGame() {
-  if (!confirm('End your journey now?')) return;
-  const data = await api('/api/quit', {});
-  applyState(data);
-}
-
-// ── High Scores ───────────────────────────────────────────
-function showScores(data) {
-  $('final-score-val').textContent = (data.score || 0) + ' TJS';
-  const myName = data.player.name;
-  const scores = data.high_scores || [];
-  const rows = scores.map((s, i) => {
-    const mine = s.name === myName;
-    return `<tr class="${mine ? 'my-score' : ''}">
-      <td class="rank">${i + 1}</td>
-      <td>${s.name}</td>
-      <td class="sc-score">${s.score} TJS</td>
-    </tr>`;
-  }).join('') || '<tr><td colspan="3" style="color:var(--text-dim);text-align:center">No scores yet</td></tr>';
-  $('scores-body').innerHTML = rows;
-  $('scores-overlay').classList.add('visible');
-}
-
-// ── Keyboard shortcuts ────────────────────────────────────
-document.addEventListener('keydown', e => {
-  if (!gs || !gs.started || gs.game_over) return;
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  if (e.key === '1') showMarket();
-  if (e.key === '2') showBuyForm();
-  if (e.key === '3') showSellForm();
-  if (e.key === '4') showTravelForm();
-  if (e.key === 'Escape') closeForm();
+$("tradeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { trade = b.dataset.v; render(); } });
+$("setupForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const data = await api("/api/start", {name:$("n1").value});
+  if (data.error) return toast(data.error);
+  S = data; note = null; trade = "buy"; showGame();
+});
+$("menu").addEventListener("click", e => { const b = e.target.closest("button"); if (b) menu(b.dataset.k); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { $("ovTravel").hidden = true; $("ovQuit").hidden = true; return; }
+  if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key.length === 1 && "12345".includes(e.key)) menu(e.key);
+});
+$("goods").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const card = b.closest(".good"), g = card.dataset.g, inp = card.querySelector("input");
+  const max = +card.querySelector(".mx").dataset.max;
+  if (b.dataset.a === "inc") inp.value = Math.min(max, (+inp.value || 0) + 1);
+  if (b.dataset.a === "dec") inp.value = Math.max(0, (+inp.value || 0) - 1);
+  if (b.dataset.a === "max") inp.value = max;
+  if (b.dataset.a === "go") act(`/api/${trade}`, {item:g, amount:Number(inp.value)});
+});
+$("towns").addEventListener("click", e => { const t = e.target.closest(".town"); if (t && t.dataset.t !== S.player.town) openTravel(t.dataset.t); });
+$("towns").addEventListener("keydown", e => { const t = e.target.closest(".town"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (t.dataset.t !== S.player.town) openTravel(t.dataset.t); } });
+$("tList").addEventListener("click", e => { const b = e.target.closest("button"); if (b) doTravel(b.dataset.t); });
+$("tvCancel").addEventListener("click", () => $("ovTravel").hidden = true);
+$("evOk").addEventListener("click", showNextEvent);
+$("qNo").addEventListener("click", () => $("ovQuit").hidden = true);
+$("qYes").addEventListener("click", doQuit);
+$("borrow").addEventListener("click", () => act("/api/bank", {action:"borrow"}));
+$("repay").addEventListener("click", () => act("/api/bank", {action:"repay"}));
+$("again").addEventListener("click", () => {
+  $("ovEnd").hidden = true; $("game").hidden = true; $("start").hidden = false; showHighScores($("hsStart")); window.scrollTo(0, 0);
 });
 
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && $('welcome').style.display !== 'none') startGame();
-});
+// Loads the page: continues a running game and shows the Top 5. Rizvon Navruzov.
+async function boot(){
+  const data = await api("/api/state");
+  if (data.error) toast(data.error);
+  if (data.started && !data.game_over) { S = data; showGame(); }
+  showHighScores($("hsStart"));
+}
+boot();
+}
 </script>
 </body>
 </html>
