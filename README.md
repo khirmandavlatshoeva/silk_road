@@ -56,7 +56,7 @@ Tip: yak meat is cheap in Murghab and expensive in Khorog, and these two towns a
 
 ## Bonus challenge: Bank (challenge 3)
 
-Done by **Khirman Davlatshoeva**.
+Done by **Rizvon Navruzov**.
 
 - Choose `6. Bank`, then `1. Borrow 100 TJS`, `2. Repay` or `3. Back`.
 - Each loan gives you 100 TJS, and you must pay back 110 TJS (10% interest).
@@ -66,21 +66,21 @@ Done by **Khirman Davlatshoeva**.
 
 ## Who wrote what
 
-**Khirman Davlatshoeva: Steps 1 to 5 and the bonus challenge (Bank)**
+**Khirman Davlatshoeva: Steps 1 to 5**
 
 - Step 1: the welcome banner and greeting in `main()`
 - Step 2: game data (`TOWNS`, `BASE_PRICES`, `MAX_DAYS`, `CARGO_LIMIT`), `new_player()`, `show_status()`
 - Step 3: the main menu loop in `main()`
 - Step 4: `make_prices()`, `show_market()`
 - Step 5: `ask_number()`, `buy()`, `sell()`
-- Bonus 3 (Bank): `bank()`, `borrow()`, `repay()`, the `debt` in `new_player()`, and the debt subtraction in `final_score()`
 
-**Rizvon Navruzov: Steps 6 to 9 and the web frontend**
+**Rizvon Navruzov: Steps 6 to 9, the bonus challenge (Bank) and the web frontend**
 
 - Step 6: `travel()`, and connecting Market, Buy, Sell and Travel in `main()`
 - Step 7: `road_event()`, with our own events (goods by the roadside, clear Pamir skies)
 - Step 8: `final_score()`, `save_score()`, `show_high_scores()`
 - Step 9: testing and cleanup
+- Bonus 3 (Bank): `bank()`, `borrow()`, `repay()`, the `debt` in `new_player()`, and the debt subtraction in `final_score()`
 - Web frontend: `app.py` (Flask routes that use the functions from `silk_road.py`, including the `say()` helper that lets those functions send messages to the web page) and `templates/index.html` (the route map, market cards, bank panel, journal and event pop-ups)
 
 ## One problem we had and how we solved it
