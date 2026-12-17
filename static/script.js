@@ -7,6 +7,7 @@ const GOODS = ["apples","yak_meat","cotton","qurut"];    // order of the cards
 const X = [80, 250, 420, 590, 760, 920];
 const Y = ALT.map(a => Math.round(292 - a / 3650 * 190));
 const KIND = {danger:"bad", success:"win", gold:"win", info:"info"};   // journal colours
+const REDUCE_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let S = null;           // last snapshot from the server
 let trade = "buy";
@@ -68,6 +69,85 @@ async function showEnd(data){
   $("ovEnd").hidden = false; $("again").focus();
 }
 
+/* ---------- Colour and sky helpers (display only). Rizvon Navruzov. ---------- */
+function clamp01(t){ return Math.min(1, Math.max(0, t)); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function hex2rgb(h){ h = h.replace("#",""); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+function rgb2hex(r,g,b){ return "#" + [r,g,b].map(v => Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join(""); }
+function lerpColor(c1, c2, t){ const a = hex2rgb(c1), b = hex2rgb(c2); return rgb2hex(lerp(a[0],b[0],t), lerp(a[1],b[1],t), lerp(a[2],b[2],t)); }
+
+// Sky colours at four points in the 30-day journey: dawn, noon, dusk, night.
+const SKY_KEYS = [
+  {f:0,   top:"#140a24", mid:"#6a3350", hor:"#f3975a"},
+  {f:.33, top:"#163a66", mid:"#3a7ab0", hor:"#bfe6f5"},
+  {f:.66, top:"#190a2e", mid:"#4a2060", hor:"#a24a78"},
+  {f:1,   top:"#030c1c", mid:"#102240", hor:"#1a3762"},
+];
+function skyAt(frac){
+  let a = SKY_KEYS[0], b = SKY_KEYS[SKY_KEYS.length - 1];
+  for (let i = 0; i < SKY_KEYS.length - 1; i++){
+    if (frac >= SKY_KEYS[i].f && frac <= SKY_KEYS[i+1].f){ a = SKY_KEYS[i]; b = SKY_KEYS[i+1]; break; }
+  }
+  const t = (frac - a.f) / ((b.f - a.f) || 1);
+  return {top:lerpColor(a.top,b.top,t), mid:lerpColor(a.mid,b.mid,t), hor:lerpColor(a.hor,b.hor,t)};
+}
+// Moves the sky gradient and the sun/moon to match how far the journey has gone. Rizvon Navruzov.
+function updateSky(frac){
+  const c = skyAt(frac);
+  const s0 = $("skyStop0"), s1 = $("skyStop1"), s2 = $("skyStop2");
+  if (s0) s0.setAttribute("stop-color", c.top);
+  if (s1) s1.setAttribute("stop-color", c.mid);
+  if (s2) s2.setAttribute("stop-color", c.hor);
+  const x = lerp(60, 940, frac);
+  const y = 230 - Math.sin(frac * Math.PI) * 190;
+  const sun = $("sunGroup"), moon = $("moonGroup");
+  if (sun)  { sun.setAttribute("transform", `translate(${x},${y})`);  sun.style.opacity  = frac < .78 ? 1 : Math.max(0, 1 - (frac - .78) / .12); }
+  if (moon) { moon.setAttribute("transform", `translate(${x},${y})`); moon.style.opacity = frac > .80 ? Math.min(1, (frac - .80) / .12) : 0; }
+}
+// Moves the altitude marker to the current town and colours the label. Rizvon Navruzov.
+function updateAltitudeGauge(i){
+  const marker = $("altMarker"), label = $("altLabel");
+  if (!marker) return;
+  const frac = ALT[i] / Math.max(...ALT);
+  marker.style.bottom = (frac * 100) + "%";
+  if (label) { label.textContent = `${ALT[i]} m`; label.style.color = lerpColor("#f4a640", "#dcefff", frac); }
+}
+
+/* ---------- Gentle motion: parallax ridges and falling snow. Rizvon Navruzov. ---------- */
+function setupParallax(){
+  if (REDUCE_MOTION) return;
+  const layers = [...document.querySelectorAll(".par")];
+  if (!layers.length) return;
+  function apply(nx, ny){
+    layers.forEach(g => {
+      const sp = parseFloat(g.dataset.speed) || 0;
+      g.style.transform = `translate(${nx * sp}px, ${ny * sp * .4}px)`;
+    });
+  }
+  window.addEventListener("mousemove", e => {
+    const nx = (e.clientX / window.innerWidth - .5) * 2;
+    const ny = (e.clientY / window.innerHeight - .5) * 2;
+    apply(nx * 10, ny * 6);
+  });
+  window.addEventListener("scroll", () => apply(0, Math.min(1, window.scrollY / 400) * 14), {passive:true});
+}
+// Fills a container with falling-snow dots; a no-op if the visitor asked for less motion. Rizvon Navruzov.
+function spawnSnow(id, count){
+  const host = $(id);
+  if (!host || REDUCE_MOTION) return;
+  host.innerHTML = "";
+  for (let i = 0; i < count; i++){
+    const f = document.createElement("i");
+    const left = Math.random() * 100;
+    const dur = 7 + Math.random() * 9;
+    const delay = Math.random() * 10;
+    const size = 2 + Math.random() * 3;
+    const drift = (Math.random() * 2 - 1) * 40;
+    f.style.cssText = `left:${left}%;--dur:${dur}s;--delay:${delay}s;--size:${size}px;--drift:${drift}px`;
+    host.appendChild(f);
+  }
+}
+
 /* ---------- Rendering ---------- */
 const ICON = {
   apples:`<svg viewBox="0 0 40 40"><path d="M20 12c-4-3-12-2-12 8 0 8 6 14 9 14 2 0 2-1 3-1s1 1 3 1c3 0 9-6 9-14 0-10-8-11-12-8z" fill="#d9363e"/><path d="M14 16c-2 2-2 6-1 8" stroke="#ff8a8f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 12c0-3 1-5 3-6" stroke="#6b4423" stroke-width="2" fill="none"/><path d="M22 9c3-3 7-2 8 0-3 2-6 2-8 0z" fill="#5fae5a"/></svg>`,
@@ -75,11 +155,70 @@ const ICON = {
   qurut:`<svg viewBox="0 0 40 40"><circle cx="13" cy="24" r="7" fill="#efe7d4"/><circle cx="27" cy="24" r="7" fill="#e6dcc3"/><circle cx="20" cy="14" r="7" fill="#f7f1e2"/><circle cx="18" cy="12" r="2" fill="#fff"/><circle cx="11" cy="22" r="1.6" fill="#fff"/></svg>`,
   yak_meat:`<svg viewBox="0 0 40 40"><path d="M8 20c0-8 10-12 18-9 6 2 8 8 5 13-3 6-12 8-17 5-4-2-6-5-6-9z" fill="#b8443f"/><path d="M12 20c2-4 8-6 13-4" stroke="#f0b6b0" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="27" cy="22" r="3" fill="#f6e7da"/></svg>`
 };
-// Moves the yak cart to a town. Rizvon Navruzov.
+
+let cartIndex = null;
+let cartAnimReq = null;
+function cartPoint(i, lift = 26){ return {x:X[i], y:Y[i] - lift}; }
+// Puffs a tiny dust mark behind the moving cart, then fades it out. Rizvon Navruzov.
+function spawnDust(x, y){
+  const host = $("dust");
+  if (!host) return;
+  const el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  el.setAttribute("cx", x + (Math.random() * 10 - 5));
+  el.setAttribute("cy", y + Math.random() * 4);
+  el.setAttribute("r", 1.5 + Math.random() * 2);
+  el.setAttribute("fill", "#c8a86a");
+  el.setAttribute("opacity", "0.55");
+  host.appendChild(el);
+  const start = performance.now();
+  (function fade(ts){
+    const t = (ts - start) / 700;
+    if (t >= 1) { el.remove(); return; }
+    el.setAttribute("opacity", 0.55 * (1 - t));
+    el.setAttribute("cy", (+el.getAttribute("cy")) - 0.15);
+    requestAnimationFrame(fade);
+  })(start);
+}
+// Steps the cart through every town between "from" and "to" instead of jumping straight there. Rizvon Navruzov.
+function animateCartAlong(points){
+  if (cartAnimReq) cancelAnimationFrame(cartAnimReq);
+  const c = $("cart");
+  c.style.transition = "none";
+  const segDur = 420;
+  let segIndex = 0, segStart = null;
+  function frame(ts){
+    if (!segStart) segStart = ts;
+    const p0 = points[segIndex], p1 = points[segIndex + 1];
+    if (!p1) return;
+    let t = (ts - segStart) / segDur; if (t > 1) t = 1;
+    const x = p0.x + (p1.x - p0.x) * t, y = p0.y + (p1.y - p0.y) * t;
+    c.style.transform = `translate(${x}px, ${y}px)`;
+    if (Math.random() < .3) spawnDust(x, y + 24);
+    if (t >= 1){
+      segIndex++; segStart = null;
+      if (segIndex >= points.length - 1) return;
+    }
+    cartAnimReq = requestAnimationFrame(frame);
+  }
+  cartAnimReq = requestAnimationFrame(frame);
+}
+// Moves the yak cart to a town, following the road through any towns in between. Rizvon Navruzov.
 function moveCart(i, instant){
   const c = $("cart");
-  if (instant) { c.style.transition = "none"; requestAnimationFrame(() => c.style.transition = ""); }
-  c.style.transform = `translate(${X[i]}px, ${Y[i] - 26}px)`;
+  if (cartIndex === null || instant || REDUCE_MOTION){
+    cartIndex = i;
+    c.style.transition = "none";
+    c.style.transform = `translate(${X[i]}px, ${Y[i] - 26}px)`;
+    requestAnimationFrame(() => c.style.transition = "");
+    return;
+  }
+  if (i === cartIndex) return;
+  const step = cartIndex < i ? 1 : -1;
+  const points = [];
+  for (let k = cartIndex; k !== i; k += step) points.push(cartPoint(k));
+  points.push(cartPoint(i));
+  cartIndex = i;
+  animateCartAlong(points);
 }
 // Draws the road and the towns. Rizvon Navruzov.
 function renderMap(){
@@ -87,7 +226,8 @@ function renderMap(){
   $("road").setAttribute("points", X.map((x, i) => `${x},${Y[i]}`).join(" "));
   $("towns").innerHTML = TOWNS.map((t, i) => {
     const d = Math.abs(i - here);
-    return `<g class="town" tabindex="0" role="button" data-t="${t}" aria-label="${t}${i === here ? ", you are here" : `, ${d} day${d > 1 ? "s" : ""} away`}">
+    return `<g class="town${i === here ? " here" : ""}" tabindex="0" role="button" data-t="${t}" aria-label="${t}${i === here ? ", you are here" : `, ${d} day${d > 1 ? "s" : ""} away`}">
+      ${i === here ? `<circle class="pulse" cx="${X[i]}" cy="${Y[i]}" r="11"/>` : ""}
       <circle class="dot" cx="${X[i]}" cy="${Y[i]}" r="${i === here ? 11 : 8}" fill="${i === here ? "#f4a640" : "#142744"}" stroke="#ffd08a" stroke-width="3"/>
       <text x="${X[i]}" y="${Y[i] + 30}" text-anchor="middle" fill="#eef2f7" font-family="Philosopher,serif" font-size="19" font-weight="700">${t}</text>
       <text x="${X[i]}" y="${Y[i] + 47}" text-anchor="middle" fill="#a7b6cc" font-size="13">${ALT[i]} m${i === here ? "" : ` · ${d}d`}</text>
@@ -105,6 +245,9 @@ function render(){
   $("sTown").textContent = p.town;
   renderMap();
   moveCart(TOWNS.indexOf(p.town));
+  const herei = TOWNS.indexOf(p.town);
+  updateSky(S.max_days > 1 ? clamp01((p.day - 1) / (S.max_days - 1)) : 0);
+  updateAltitudeGauge(herei);
   $("mTitle").textContent = `Market in ${p.town}`;
   [...$("tradeSeg").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.v === trade));
   const space = S.cargo_limit - p.cargo_used;
@@ -136,11 +279,38 @@ function render(){
 
 /* ---------- Event art ---------- */
 const ART = {
-  bandits:`<rect width="480" height="120" fill="#2a1520"/><path d="M0 120 L120 50 L220 100 L340 40 L480 110 V120Z" fill="#40202c"/><g fill="#0d0a10"><circle cx="200" cy="60" r="12"/><path d="M186 72 h28 l6 40 h-40z"/><circle cx="280" cy="64" r="11"/><path d="M267 75 h26 l5 37 h-36z"/></g><rect x="190" y="56" width="20" height="5" fill="#ef5b5b"/><rect x="271" y="60" width="18" height="5" fill="#ef5b5b"/>`,
-  storm:`<rect width="480" height="120" fill="#1c2a40"/><path d="M0 120 L140 30 L240 90 L360 20 L480 100 V120Z" fill="#dfe8f5"/><g stroke="#fff" stroke-width="2" opacity=".7">${Array.from({length:30}, (_, i) => `<line x1="${i * 17}" y1="${(i * 37) % 100}" x2="${i * 17 - 6}" y2="${(i * 37) % 100 + 10}"/>`).join("")}</g>`,
-  traveller:`<rect width="480" height="120" fill="#24406b"/><circle cx="400" cy="30" r="16" fill="#fff3d6"/><path d="M0 120 Q240 70 480 120Z" fill="#142744"/><circle cx="240" cy="62" r="9" fill="#f0c9a0"/><path d="M228 72 h24 l4 34 h-32z" fill="#6d4bd1"/><path d="M252 76 l18 26" stroke="#8a5a2b" stroke-width="4"/>`,
-  found:`<rect width="480" height="120" fill="#24406b"/><path d="M0 120 Q240 80 480 120Z" fill="#142744"/><path d="M0 112 H480" stroke="#f4a640" stroke-width="3" stroke-dasharray="9 8"/><rect x="200" y="70" width="44" height="34" rx="4" fill="#8a5a2b"/><rect x="200" y="70" width="44" height="9" fill="#b07a40"/><circle cx="262" cy="96" r="9" fill="#d9363e"/><circle cx="276" cy="100" r="7" fill="#efe7d4"/>`,
-  skies:`<rect width="480" height="120" fill="#3d7bd1"/><circle cx="380" cy="34" r="20" fill="#ffe7a3"/><path d="M0 120 L120 40 L220 100 L330 30 L480 110 V120Z" fill="#eef4fb"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M40 40 H120"/><path d="M60 56 H150"/><path d="M30 72 H100"/></g>`
+  bandits:`<rect width="480" height="120" fill="#0d0718"/>
+    <g fill="#fff" opacity=".75"><circle cx="40" cy="20" r="1.3"/><circle cx="90" cy="14" r="1"/><circle cx="150" cy="24" r="1.2"/><circle cx="410" cy="16" r="1.1"/><circle cx="460" cy="26" r="1"/></g>
+    <circle cx="70" cy="26" r="13" fill="#20203a"/><circle cx="82" cy="20" r="11" fill="#0d0718"/>
+    <path d="M0 120 L110 56 L200 96 L300 42 L400 90 L480 60 V120Z" fill="#241428"/>
+    <g fill="#07040a"><path d="M196 70 q4-13 12-13 q8 0 12 13 l-3 36 h-18z"/><circle cx="208" cy="55" r="8"/>
+      <path d="M268 78 q4-12 11-12 q8 0 12 12 l-2 32 h-19z"/><circle cx="279" cy="64" r="7.5"/>
+      <path d="M300 80 l18-10" stroke="#07040a" stroke-width="3"/></g>
+    <rect x="198" y="58" width="18" height="5" fill="#c8323c" opacity=".85"/><rect x="269" y="66" width="16" height="5" fill="#c8323c" opacity=".85"/>`,
+  storm:`<rect width="480" height="120" fill="#aab6c4"/><rect width="480" height="120" fill="#dfe8f5" opacity=".45"/>
+    <path d="M0 120 L140 40 L240 95 L360 30 L480 100 V120Z" fill="#c3cedd" opacity=".65"/>
+    <g stroke="#fff" stroke-width="2" opacity=".85">${Array.from({length:46}, (_, i) => `<line x1="${(i * 11) % 480}" y1="${(i * 23) % 110}" x2="${(i * 11) % 480 - 7}" y2="${(i * 23) % 110 + 12}"/>`).join("")}</g>
+    <g fill="#fff" opacity=".9">${Array.from({length:20}, (_, i) => `<circle cx="${(i * 47 + 13) % 480}" cy="${(i * 31 + 7) % 110}" r="${1 + (i % 3) * .5}"/>`).join("")}</g>`,
+  traveller:`<rect width="480" height="120" fill="#141b36"/>
+    <g fill="#fff" opacity=".8"><circle cx="40" cy="18" r="1.3"/><circle cx="120" cy="12" r="1"/><circle cx="200" cy="22" r="1.2"/><circle cx="330" cy="14" r="1"/></g>
+    <circle cx="400" cy="30" r="16" fill="#fff3d6"/>
+    <path d="M0 120 Q240 70 480 120Z" fill="#142744"/>
+    <ellipse cx="240" cy="96" rx="20" ry="7" fill="#f4a640" opacity=".45"/>
+    <circle cx="240" cy="62" r="9" fill="#f0c9a0"/><path d="M228 72 h24 l4 34 h-32z" fill="#6d4bd1"/>
+    <path d="M252 76 l18 26" stroke="#8a5a2b" stroke-width="4"/>`,
+  found:`<rect width="480" height="120" fill="#24406b"/><path d="M0 120 Q240 80 480 120Z" fill="#142744"/>
+    <path d="M0 112 H480" stroke="#f4a640" stroke-width="3" stroke-dasharray="9 8"/>
+    <rect x="200" y="70" width="44" height="34" rx="4" fill="#8a5a2b"/><rect x="200" y="70" width="44" height="9" fill="#b07a40"/>
+    <circle cx="262" cy="96" r="9" fill="#d9363e"/><circle cx="276" cy="100" r="7" fill="#efe7d4"/>
+    <g class="glint"><path d="M250 80 l3 7 7 3 -7 3 -3 7 -3-7 -7-3 7-3z" fill="#fff"/></g>
+    <g class="glint" style="animation-delay:.6s"><path d="M225 92 l2 5 5 2 -5 2 -2 5 -2-5 -5-2 5-2z" fill="#fff"/></g>`,
+  skies:`<rect width="480" height="120" fill="#3d7bd1"/><circle cx="390" cy="30" r="20" fill="#ffe7a3"/>
+    <path d="M0 120 L120 40 L220 100 L330 30 L480 110 V120Z" fill="#eef4fb"/>
+    <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M40 40 H120"/><path d="M60 56 H150"/><path d="M30 72 H100"/></g>
+    <g fill="#16181e" opacity=".88">
+      <path d="M150 54 q22-16 44 0 q-22 7-44 12 q-22-5-44-12 q22-16 44 0z"/>
+      <path d="M300 38 q14-10 28 0 q-14 4-28 8 q-14-4-28-8 q14-10 28 0z" opacity=".7"/>
+    </g>`
 };
 // word in the server message -> picture and title of the pop-up
 const EVENTS = [
@@ -205,6 +375,7 @@ function menu(k){
 function showGame(){
   $("start").hidden = true; $("game").hidden = false;
   moveCart(TOWNS.indexOf(S.player.town), true); render(); window.scrollTo(0, 0);
+  spawnSnow("mapSnow", 34);
 }
 
 $("tradeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { trade = b.dataset.v; render(); } });
@@ -244,6 +415,8 @@ $("again").addEventListener("click", () => {
 
 // Loads the page: continues a running game and shows the Top 5. Rizvon Navruzov.
 async function boot(){
+  setupParallax();
+  spawnSnow("posterSnow", 50);
   const data = await api("/api/state");
   if (data.error) toast(data.error);
   if (data.started && !data.game_over) { S = data; showGame(); }

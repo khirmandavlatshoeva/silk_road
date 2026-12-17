@@ -3,3 +3,4 @@ me,500
 Rizvon,400
 Rizvon,400
 Rizvon,3570
+Aibek,518

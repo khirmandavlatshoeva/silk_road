@@ -1,11 +1,11 @@
-# Tajikistan Trader
+# Roof of the World
 
 COMP 1071 Fundamentals of Programming 1 (Python), Fall 2026, Final Project
 University of Central Asia, Naryn Campus
 
 Team: Khirman Davlatshoeva and Rizvon Navruzov
 
-Tajikistan Trader is our version of the Silk Road Trader game. You are a merchant on the road from Dushanbe up the Pamir Highway to Murghab. You buy goods where they are cheap and sell them where they are expensive. You have 30 days and 500 TJS. At the end, your coins plus the value of your cargo (minus anything you still owe the bank) is your final score, and it is saved to the high score list.
+Roof of the World is our version of the Silk Road Trader game. You are a merchant on the road from Dushanbe up the Pamir Highway to Murghab. You buy goods where they are cheap and sell them where they are expensive. You have 30 days and 500 TJS. At the end, your coins plus the value of your cargo (minus anything you still owe the bank) is your final score, and it is saved to the high score list.
 
 ## Our world
 

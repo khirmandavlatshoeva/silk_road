@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tajikistan Trader</title>
+<title>Roof of the World</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Nunito+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -18,21 +18,80 @@
   <div id="poster">
     <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
-        <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1426"/><stop offset="1" stop-color="#2b4a7a"/></linearGradient>
-        <linearGradient id="snow0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d6ea"/></linearGradient>
+        <linearGradient id="psky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#140a24"/>
+          <stop offset="55%"  stop-color="#6a3350"/>
+          <stop offset="100%" stop-color="#f3975a"/>
+        </linearGradient>
+        <linearGradient id="psnow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#ffffff"/>
+          <stop offset="100%" stop-color="#c5d8f0"/>
+        </linearGradient>
+        <filter id="sunGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="10"/>
+        </filter>
       </defs>
-      <rect width="1200" height="440" fill="url(#sky0)"/>
-      <circle cx="960" cy="90" r="38" fill="#fff3d6"/><circle cx="975" cy="82" r="34" fill="#132546" opacity=".18"/>
-      <g fill="#fff" opacity=".7"><circle cx="120" cy="60" r="1.6"/><circle cx="300" cy="110" r="1.2"/><circle cx="520" cy="40" r="1.4"/><circle cx="700" cy="90" r="1"/><circle cx="820" cy="30" r="1.5"/><circle cx="1100" cy="140" r="1.2"/><circle cx="60" cy="170" r="1"/><circle cx="410" cy="170" r="1"/></g>
-      <path d="M0 300 L140 170 L230 240 L360 120 L470 230 L600 140 L720 250 L860 110 L990 230 L1100 160 L1200 230 V440 H0Z" fill="#4a6a9c"/>
-      <path d="M360 120 L330 150 L352 146 L372 158 L392 140Z M860 110 L828 142 L852 138 L870 150 L892 134Z M600 140 L578 162 L600 158 L618 166Z" fill="url(#snow0)"/>
-      <path d="M0 360 L180 250 L300 320 L450 220 L600 330 L760 230 L900 320 L1060 240 L1200 320 V440 H0Z" fill="#2c4672"/>
-      <path d="M450 220 L428 238 L450 236 L470 246 L482 236Z M760 230 L738 250 L760 246 L782 254Z" fill="#dfe8f5" opacity=".85"/>
-      <path d="M0 440 V380 Q300 340 600 380 T1200 370 V440Z" fill="#142744"/>
-      <path d="M-10 420 Q300 360 620 400 T1210 380" fill="none" stroke="#f4a640" stroke-width="3" stroke-dasharray="10 9" opacity=".8"/>
+
+      <rect width="1200" height="440" fill="url(#psky)"/>
+
+      <!-- Fading night stars, only near the top where dawn hasn't reached -->
+      <g fill="#fff" opacity=".65">
+        <circle cx="60" cy="20" r="1.3"/><circle cx="140" cy="45" r="1"/><circle cx="230" cy="16" r="1.4"/>
+        <circle cx="320" cy="55" r="1"/><circle cx="90" cy="80" r=".9"/><circle cx="260" cy="90" r=".8"/>
+      </g>
+
+      <!-- Sunrise -->
+      <circle cx="860" cy="300" r="70" fill="#ffb15a" opacity=".35" filter="url(#sunGlow)"/>
+      <circle cx="860" cy="300" r="42" fill="#ffcf84"/>
+      <circle cx="860" cy="300" r="26" fill="#fff6d8"/>
+
+      <!-- Range A: most distant – the great Pamir summits, pale lilac-blue -->
+      <g class="par" id="pparA" data-speed="0.05">
+        <path d="M0 300 L70 210 L120 230 L175 190 L225 210 L280 165 L330 190
+          L385 150 L430 172 L480 130 L525 155 L560 92 L600 70 L645 100
+          L690 128 L735 92 L780 118 L825 82 L870 108 L915 90 L960 115
+          L1005 98 L1050 122 L1095 105 L1140 128 L1200 148
+          V440 H0Z" fill="#6a7aa8" opacity=".5"/>
+        <path d="M600 70 L586 92 L598 89 L608 83 L620 92Z
+          M825 82 L812 100 L823 98 L832 92 L841 100Z
+          M735 92 L722 110 L733 108 L742 102 L751 110Z" fill="url(#psnow)" opacity=".9"/>
+        <text x="600" y="52" class="peak-label" text-anchor="middle">Peak Ismoil Somoni · 7495 m</text>
+      </g>
+
+      <!-- Range B: far range -->
+      <g class="par" id="pparB" data-speed="0.1">
+        <path d="M0 350 L80 290 L140 308 L200 278 L260 298 L320 262 L380 284
+          L440 248 L495 272 L550 235 L605 258 L645 200 L690 220
+          L740 185 L790 208 L840 190 L890 215 L940 198 L990 222
+          L1040 205 L1090 228 L1140 212 L1200 235
+          V440 H0Z" fill="#3e5f88" opacity=".72"/>
+        <path d="M645 200 L632 216 L643 214 L652 208 L661 216Z" fill="url(#psnow)" opacity=".85"/>
+      </g>
+
+      <!-- Range C: nearer ridge -->
+      <g class="par" id="pparC" data-speed="0.16">
+        <path d="M0 395 L100 345 L200 362 L300 335 L400 358 L500 328
+          L600 350 L700 322 L800 346 L900 325 L1000 350 L1100 332 L1200 348
+          V440 H0Z" fill="#223652" opacity=".88"/>
+      </g>
+
+      <!-- Range D: nearest, deep indigo -->
+      <g class="par" id="pparD" data-speed="0.24">
+        <path d="M0 440 V400 L100 372 L200 390 L300 368 L400 386
+          L500 365 L600 384 L700 362 L800 382 L900 363 L1000 382
+          L1100 365 L1200 380
+          V440Z" fill="#131f34" opacity=".96"/>
+      </g>
+
+      <path d="M0 440 V415 Q300 403 600 410 T1200 406 V440Z" fill="#0a1526"/>
+      <path d="M-10 430 Q200 420 450 426 Q700 432 950 424 Q1100 419 1210 426"
+        fill="none" stroke="#e8923a" stroke-width="3.5" stroke-dasharray="13 11" stroke-linecap="round" opacity=".8"/>
     </svg>
+    <div class="mist-band m1" aria-hidden="true"></div>
+    <div class="mist-band m2" aria-hidden="true"></div>
+    <div class="snowfall" id="posterSnow" aria-hidden="true"></div>
     <div class="t">
-      <h1>Tajikistan Trader</h1>
+      <h1>Roof of the World</h1>
       <p>A trading journey along the Pamir Highway</p>
     </div>
   </div>
@@ -56,44 +115,115 @@
 
 <section id="game" hidden>
   <header id="bar">
-    <h1>Tajikistan Trader</h1>
+    <h1>Roof of the World</h1>
     <div class="stat"><small>Merchant</small><b id="sName"></b></div>
     <div class="stat"><small id="sDayL">Day</small><b id="sDay"></b><div id="dayBar"><i></i></div></div>
     <div class="stat"><small>Coins</small><b class="c" id="sCoins"></b></div>
     <div class="stat"><small>Town</small><b id="sTown"></b></div>
   </header>
 
-  <div id="mapWrap">
-    <svg id="map" viewBox="0 0 1000 340" role="group" aria-label="Route map of the Pamir Highway. Select a town to travel there.">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1426"/><stop offset="1" stop-color="#25426f"/></linearGradient>
-        <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9d6ea"/></linearGradient>
-      </defs>
-      <rect width="1000" height="340" fill="url(#sky)"/>
-      <g fill="#fff" opacity=".6"><circle cx="80" cy="40" r="1.4"/><circle cx="230" cy="70" r="1"/><circle cx="420" cy="30" r="1.3"/><circle cx="640" cy="55" r="1"/><circle cx="760" cy="25" r="1.4"/><circle cx="930" cy="60" r="1.1"/></g>
-      <circle cx="880" cy="58" r="22" fill="#fff3d6"/>
-      <path d="M0 250 L120 200 L220 230 L380 150 L470 170 L600 95 L700 120 L820 50 L920 80 L1000 60 V340 H0Z" fill="#3e5f92"/>
-      <path d="M820 50 L796 72 L816 70 L832 80 L846 68Z M600 95 L578 116 L598 112 L614 122 L626 112Z M380 150 L364 166 L380 163 L396 170Z" fill="url(#snow)"/>
-      <path d="M0 300 L150 260 L300 290 L460 220 L560 250 L700 170 L800 200 L900 140 L1000 160 V340 H0Z" fill="#2a4370"/>
-      <path d="M900 140 L882 156 L900 154 L916 162 L926 154Z M700 170 L684 186 L700 183 L716 190Z" fill="#dfe8f5" opacity=".85"/>
-      <path d="M0 340 V316 Q250 296 500 314 T1000 300 V340Z" fill="#142744"/>
-      <polyline id="road" fill="none" stroke="#f4a640" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-      <g id="towns"></g>
-      <g id="cart">
-        <ellipse cx="0" cy="16" rx="30" ry="4" fill="#000" opacity=".35"/>
-        <rect x="6" y="-8" width="26" height="16" rx="3" fill="#8a5a2b"/>
-        <rect x="6" y="-8" width="26" height="5" rx="2" fill="#b07a40"/>
-        <circle cx="13" cy="10" r="6" fill="#3b2a1a" stroke="#d9b27a" stroke-width="2"/>
-        <circle cx="27" cy="10" r="6" fill="#3b2a1a" stroke="#d9b27a" stroke-width="2"/>
-        <path d="M-26 -4 Q-24 -16 -8 -14 Q6 -14 6 -2 Q6 6 -4 6 L-22 6 Q-28 4 -26 -4Z" fill="#3a2b22"/>
-        <path d="M-24 -8 Q-24 -18 -10 -16" fill="none" stroke="#5a4334" stroke-width="3"/>
-        <rect x="-22" y="4" width="4" height="10" fill="#2a1f18"/><rect x="-4" y="4" width="4" height="10" fill="#2a1f18"/>
-        <circle cx="-28" cy="-6" r="6" fill="#3a2b22"/>
-        <path d="M-32 -11 Q-38 -18 -33 -21 M-25 -11 Q-21 -19 -25 -22" fill="none" stroke="#efe3c8" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="-31" cy="-6" r="1.2" fill="#fff"/>
-        <path d="M6 -6 L-6 -6" stroke="#d9b27a" stroke-width="2"/>
-      </g>
-    </svg>
+  <div class="map-row">
+    <div id="mapWrap">
+      <svg id="map" viewBox="0 0 1000 340" role="group" aria-label="Route map of the Pamir Highway. Select a town to travel there.">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop id="skyStop0" offset="0%"  stop-color="#030c1c"/>
+            <stop id="skyStop1" offset="55%" stop-color="#102240"/>
+            <stop id="skyStop2" offset="100%" stop-color="#1a3762"/>
+          </linearGradient>
+          <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#c5d8f0"/>
+          </linearGradient>
+          <linearGradient id="mhaze" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"  stop-color="#2050a0" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#2050a0" stop-opacity="0.22"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="1000" height="340" fill="url(#sky)"/>
+        <rect y="110" width="1000" height="70" fill="url(#mhaze)"/>
+
+        <g fill="#fff" opacity=".6">
+          <circle cx="80" cy="40" r="1.4"/><circle cx="230" cy="70" r="1"/><circle cx="420" cy="30" r="1.3"/>
+          <circle cx="640" cy="55" r="1"/><circle cx="760" cy="25" r="1.4"/><circle cx="930" cy="60" r="1.1"/>
+        </g>
+
+        <g id="moonGroup" transform="translate(880,58)" style="transition:opacity .6s">
+          <circle cx="0" cy="0" r="22" fill="#fff3d6"/><circle cx="10" cy="-6" r="18" fill="#060f1e"/>
+        </g>
+        <g id="sunGroup" transform="translate(880,58)" style="transition:opacity .6s">
+          <circle cx="0" cy="0" r="30" fill="#ffe7a3" opacity=".35"/><circle cx="0" cy="0" r="17" fill="#fff3c0"/>
+        </g>
+
+        <!-- Range A: most distant – pale lilac-blue, Peak Ismoil Somoni -->
+        <g class="par" id="parA" data-speed="0.06">
+          <path d="M0 215 L50 160 L92 175 L135 142 L178 160 L222 125 L265 145
+            L308 108 L350 128 L393 92 L435 110 L460 42 L500 96
+            L545 65 L585 85 L626 55 L668 78 L710 50 L748 70
+            L788 60 L826 78 L866 62 L905 82 L945 66 L1000 85
+            V340 H0Z" fill="#6a7aa8" opacity=".5"/>
+          <path d="M460 42 L446 62 L458 59 L468 53 L480 62Z
+            M626 55 L613 72 L624 70 L633 64 L643 72Z
+            M710 50 L697 68 L708 66 L717 60 L727 68Z" fill="url(#snow)" opacity=".9"/>
+          <text x="460" y="26" class="peak-label" text-anchor="middle">Peak Ismoil Somoni · 7495 m</text>
+        </g>
+
+        <!-- Range B: mid-range -->
+        <g class="par" id="parB" data-speed="0.12">
+          <path d="M0 260 L60 205 L115 222 L172 192 L228 212 L285 178 L340 200
+            L396 165 L450 188 L505 152 L558 175 L612 142 L665 165
+            L718 132 L770 155 L822 140 L874 162 L925 148 L1000 165
+            V340 H0Z" fill="#3e5f88" opacity=".72"/>
+          <path d="M718 132 L706 148 L717 146 L726 140 L735 148Z
+            M612 142 L600 157 L611 155 L620 150 L629 157Z" fill="url(#snow)" opacity=".85"/>
+        </g>
+
+        <!-- Range C: nearer ridge -->
+        <g class="par" id="parC" data-speed="0.2">
+          <path d="M0 300 L80 255 L160 272 L240 245 L320 265 L400 235
+            L480 258 L560 230 L640 252 L720 225 L800 248
+            L880 228 L960 250 L1000 240
+            V340 H0Z" fill="#223652" opacity=".88"/>
+        </g>
+
+        <!-- Range D: nearest, deep indigo -->
+        <g class="par" id="parD" data-speed="0.3">
+          <path d="M0 340 V300 L100 275 L200 292 L300 270 L400 288
+            L500 268 L600 286 L700 265 L800 284
+            L900 266 L1000 280
+            V340Z" fill="#131f34" opacity=".96"/>
+        </g>
+
+        <path d="M0 340 V318 Q250 306 500 316 T1000 308 V340Z" fill="#0a1526"/>
+
+        <polyline id="road" fill="none" stroke="#f4a640" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+        <g id="towns"></g>
+        <g id="dust"></g>
+        <g id="cart">
+          <ellipse cx="0" cy="16" rx="30" ry="4" fill="#000" opacity=".35"/>
+          <rect x="6" y="-8" width="26" height="16" rx="3" fill="#8a5a2b"/>
+          <rect x="6" y="-8" width="26" height="5" rx="2" fill="#b07a40"/>
+          <circle cx="13" cy="10" r="6" fill="#3b2a1a" stroke="#d9b27a" stroke-width="2"/>
+          <circle cx="27" cy="10" r="6" fill="#3b2a1a" stroke="#d9b27a" stroke-width="2"/>
+          <path d="M-26 -4 Q-24 -16 -8 -14 Q6 -14 6 -2 Q6 6 -4 6 L-22 6 Q-28 4 -26 -4Z" fill="#3a2b22"/>
+          <path d="M-24 -8 Q-24 -18 -10 -16" fill="none" stroke="#5a4334" stroke-width="3"/>
+          <rect x="-22" y="4" width="4" height="10" fill="#2a1f18"/><rect x="-4" y="4" width="4" height="10" fill="#2a1f18"/>
+          <circle cx="-28" cy="-6" r="6" fill="#3a2b22"/>
+          <path d="M-32 -11 Q-38 -18 -33 -21 M-25 -11 Q-21 -19 -25 -22" fill="none" stroke="#efe3c8" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="-31" cy="-6" r="1.2" fill="#fff"/>
+          <path d="M6 -6 L-6 -6" stroke="#d9b27a" stroke-width="2"/>
+        </g>
+      </svg>
+      <div class="mist-band m1" aria-hidden="true"></div>
+      <div class="mist-band m2" aria-hidden="true"></div>
+      <div class="snowfall" id="mapSnow" aria-hidden="true"></div>
+    </div>
+    <div id="altGauge" aria-hidden="true">
+      <div id="altTrack"><div id="altMarker"></div></div>
+      <div id="altLabel">0 m</div>
+      <small>Altitude</small>
+    </div>
   </div>
 
   <nav id="menu" aria-label="Main menu">
@@ -106,7 +236,7 @@
 
   <div id="grid">
     <!-- market -->
-    
+
     <section class="card" id="market">
       <div class="head">
         <h2 id="mTitle">Market</h2>
@@ -119,7 +249,7 @@
     </section>
 
     <!-- side -->
-    
+
     <aside id="side">
       <div class="card">
         <h2>Cargo</h2>
@@ -137,7 +267,7 @@
   </div>
 
   <!-- journal -->
-  
+
   <section class="card" id="journal">
     <h2>Journal</h2>
     <ul id="log" aria-live="polite"></ul>

@@ -228,8 +228,8 @@ def show_high_scores():
 
 def main():
     print("=" * 42)
-    print("         TAJIKISTAN TRADER")
-    print("   A Trading Journey Across Tajikistan")
+    print("          ROOF OF THE WORLD")
+    print("   A Trading Journey Along the Pamir Highway")
     print("=" * 42)
 
     name = input("What is your name, merchant? ")
