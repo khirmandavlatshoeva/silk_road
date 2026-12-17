@@ -1,5 +1,3 @@
-# Web version of Tajikistan Trader. The game rules are in silk_road.py.
-# Written by Rizvon Navruzov.
 from flask import Flask, render_template, request, jsonify
 
 from silk_road import (
@@ -11,7 +9,6 @@ from silk_road import (
 
 app = Flask(__name__)
 
-# Single-player global game state (fine for a local showcase)
 state = {
     "player": None,
     "prices": None,
@@ -21,10 +18,6 @@ state = {
 }
 
 
-# ── helpers ──────────────────────────────────────────────
-
-# Reads the JSON sent by the page. Returns {} if it is missing or wrong.
-# Written by Rizvon Navruzov.
 def read_data():
     data = request.get_json(silent=True)
     if isinstance(data, dict):
@@ -32,8 +25,6 @@ def read_data():
     return {}
 
 
-# Returns an error text if the player cannot act now, otherwise None.
-# Written by Rizvon Navruzov.
 def game_problem():
     if state["player"] is None:
         return "Start a game first."
@@ -42,15 +33,11 @@ def game_problem():
     return None
 
 
-# Adds one line to the journal.
-# Written by Rizvon Navruzov.
 def add_message(kind, text):
     day = min(state["player"]["day"], MAX_DAYS)
     state["messages"].append({"kind": kind, "text": text, "day": day})
 
 
-# Chooses the journal colour for a message from silk_road.py.
-# Written by Rizvon Navruzov.
 def message_kind(text):
     for word in ["Bandits", "storm", "will not lend", "do not owe", "no coins"]:
         if word in text:
@@ -61,8 +48,6 @@ def message_kind(text):
     return "info"
 
 
-# Reads high_scores.txt and returns the top 5. Broken lines are skipped.
-# Written by Rizvon Navruzov.
 def load_high_scores():
     scores = []
     try:
@@ -83,8 +68,6 @@ def load_high_scores():
     return top
 
 
-# Collects the game state that is sent to the page.
-# Written by Rizvon Navruzov.
 def snapshot():
     player = state["player"]
     if player is None:
@@ -114,8 +97,6 @@ def snapshot():
     }
 
 
-# Ends the game, saves the score and returns the final state.
-# Written by Rizvon Navruzov.
 def end_game():
     player = state["player"]
     if player["debt"] > 0:
@@ -131,21 +112,14 @@ def end_game():
     return result
 
 
-# ── routes ───────────────────────────────────────────────
-
-# Shows the game page.
-# Written by Rizvon Navruzov.
 @app.route("/")
 def index():
     return render_template("index.html")
 
 
-# Starts a new game.
-# Written by Rizvon Navruzov.
 @app.route("/api/start", methods=["POST"])
 def api_start():
     name = str(read_data().get("name", ""))
-    # A comma or new line would break high_scores.txt
     name = name.replace(",", " ").replace("\n", " ").replace("\r", " ")
     name = name.encode("utf-8", "ignore").decode("utf-8")
     name = name.strip()[:14] or "Merchant"
@@ -158,15 +132,11 @@ def api_start():
     return jsonify(snapshot())
 
 
-# Sends the current game, for example after the page is reloaded.
-# Written by Rizvon Navruzov.
 @app.route("/api/state")
 def api_state():
     return jsonify(snapshot())
 
 
-# Sends the prices in the current town.
-# Written by Rizvon Navruzov.
 @app.route("/api/market")
 def api_market():
     if state["player"] is None:
@@ -174,8 +144,6 @@ def api_market():
     return jsonify({"prices": state["prices"]})
 
 
-# Buys goods.
-# Written by Rizvon Navruzov.
 @app.route("/api/buy", methods=["POST"])
 def api_buy():
     problem = game_problem()
@@ -206,8 +174,6 @@ def api_buy():
     return jsonify(snapshot())
 
 
-# Sells goods.
-# Written by Rizvon Navruzov.
 @app.route("/api/sell", methods=["POST"])
 def api_sell():
     problem = game_problem()
@@ -232,8 +198,6 @@ def api_sell():
     return jsonify(snapshot())
 
 
-# Travels to another town. Something may happen on the road.
-# Written by Rizvon Navruzov.
 @app.route("/api/travel", methods=["POST"])
 def api_travel():
     problem = game_problem()
@@ -267,8 +231,6 @@ def api_travel():
     return jsonify(result)
 
 
-# Borrows from the bank or pays it back.
-# Written by Rizvon Navruzov.
 @app.route("/api/bank", methods=["POST"])
 def api_bank():
     problem = game_problem()
@@ -287,8 +249,6 @@ def api_bank():
     return jsonify(snapshot())
 
 
-# Ends the journey early.
-# Written by Rizvon Navruzov.
 @app.route("/api/quit", methods=["POST"])
 def api_quit():
     problem = game_problem()
@@ -297,8 +257,6 @@ def api_quit():
     return jsonify(end_game())
 
 
-# Sends the Top 5 merchants.
-# Written by Rizvon Navruzov.
 @app.route("/api/high_scores")
 def api_high_scores():
     return jsonify(load_high_scores())

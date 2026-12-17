@@ -1,2 +1,5 @@
 Rizvon,500
 me,500
+Rizvon,400
+Rizvon,400
+Rizvon,3570

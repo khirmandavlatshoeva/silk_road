@@ -14,14 +14,11 @@ BASE_PRICES = {
 MAX_DAYS = 30
 CARGO_LIMIT = 20
 
-# Bank settings (Bonus 3)
-LOAN_AMOUNT = 100     # how much one loan gives you
-LOAN_PAYBACK = 110    # how much you must pay back (10% interest)
-MAX_DEBT = 550        # at most 5 loans (500 TJS borrowed)
+LOAN_AMOUNT = 100
+LOAN_PAYBACK = 110
+MAX_DEBT = 550
 
 
-# Creates a new player with 500 TJS, empty cargo and no debt.
-# Written by Khirman Davlatshoeva.
 def new_player(name):
     return {
         "name": name,
@@ -33,8 +30,6 @@ def new_player(name):
     }
 
 
-# Prints the day, town, coins, debt and cargo.
-# Written by Khirman Davlatshoeva.
 def show_status(player):
     print(f"\n--- Day {player['day']} of {MAX_DAYS} | {player['town']} ---")
     print(f"Coins: {player['coins']} TJS")
@@ -47,8 +42,6 @@ def show_status(player):
     print()
 
 
-# Makes new prices for a town, up to 20% above or below the base price.
-# Written by Khirman Davlatshoeva.
 def make_prices(town):
     prices = {}
     for item, base in BASE_PRICES[town].items():
@@ -57,16 +50,12 @@ def make_prices(town):
     return prices
 
 
-# Prints the prices in the current town.
-# Written by Khirman Davlatshoeva.
 def show_market(town, prices):
     print(f"\nMarket in {town}:")
     for item, price in prices.items():
         print(f"  {item:<12} {price:>4} TJS")
 
 
-# Asks until the player types a whole number that is 0 or more.
-# Written by Khirman Davlatshoeva.
 def ask_number(message):
     while True:
         try:
@@ -79,8 +68,6 @@ def ask_number(message):
             print("That is not a number. Try again.")
 
 
-# Buys goods if the player has enough coins and space.
-# Written by Khirman Davlatshoeva.
 def buy(player, prices):
     item = input("What do you want to buy? ").strip().lower()
     if item not in prices:
@@ -101,8 +88,6 @@ def buy(player, prices):
         print(f"You bought {amount} kg of {item} for {cost} TJS.")
 
 
-# Sells goods the player owns.
-# Written by Khirman Davlatshoeva.
 def sell(player, prices):
     item = input("What do you want to sell? ").strip().lower()
     if item not in player["cargo"]:
@@ -120,8 +105,6 @@ def sell(player, prices):
         print(f"You sold {amount} kg of {item} for {earnings} TJS.")
 
 
-# Prints a message (console game) or saves it in a list (web game).
-# Written by Rizvon Navruzov.
 def say(text, messages):
     if messages is None:
         print(text)
@@ -129,8 +112,6 @@ def say(text, messages):
         messages.append(text)
 
 
-# Lends the player 100 TJS and adds 110 TJS to their debt (10% interest).
-# Bonus 3: Bank. Written by Khirman Davlatshoeva.
 def borrow(player, messages=None):
     if player["debt"] + LOAN_PAYBACK > MAX_DEBT:
         say("The bank will not lend you more than 500 TJS.", messages)
@@ -140,8 +121,6 @@ def borrow(player, messages=None):
     say(f"You borrow {LOAN_AMOUNT} TJS. You must pay back {LOAN_PAYBACK}.", messages)
 
 
-# Pays back as much of the debt as the player's coins allow.
-# Bonus 3: Bank. Written by Khirman Davlatshoeva.
 def repay(player, messages=None):
     if player["debt"] == 0:
         say("You do not owe the bank anything.", messages)
@@ -159,8 +138,6 @@ def repay(player, messages=None):
         say("Your debt is paid!", messages)
 
 
-# Shows the bank menu: borrow, repay or go back.
-# Bonus 3: Bank. Written by Khirman Davlatshoeva.
 def bank(player):
     print(f"\nBank. Your debt: {player['debt']} TJS")
     print("1. Borrow 100 TJS  2. Repay  3. Back")
@@ -173,8 +150,6 @@ def bank(player):
         print("Please choose 1 to 3.")
 
 
-# Picks a random event on the mountain roads of Tajikistan.
-# Written by Rizvon Navruzov.
 def road_event(player, messages=None):
     chance = random.random()
     if chance < 0.15:
@@ -189,7 +164,6 @@ def road_event(player, messages=None):
         player["coins"] += gift
         say(f"You help a stranded traveller. They give you {gift} TJS in gratitude.", messages)
     elif chance < 0.40:
-        # Goods left behind by another trader
         item = random.choice(list(player["cargo"].keys()))
         found = random.randint(1, 3)
         space_left = CARGO_LIMIT - sum(player["cargo"].values())
@@ -198,14 +172,11 @@ def road_event(player, messages=None):
             player["cargo"][item] += found
             say(f"You find {found} kg of {item} abandoned by the roadside — lucky!", messages)
     elif chance < 0.47:
-        # Clear Pamir weather cuts travel time
         if player["day"] > 1:
             player["day"] -= 1
             say("Clear Pamir skies and a tailwind! You travel faster and save a day.", messages)
 
 
-# Moves the player to another town. Each town along the route takes one day.
-# Written by Rizvon Navruzov.
 def travel(player):
     print("\nChoose your destination:")
     for number, town in enumerate(TOWNS, start=1):
@@ -228,23 +199,16 @@ def travel(player):
     return True
 
 
-# Coins plus cargo value, minus unpaid debt.
-# Written by Rizvon Navruzov. The debt line is by Khirman Davlatshoeva.
 def final_score(player, prices):
     cargo_value = sum(player["cargo"][item] * prices[item] for item in player["cargo"])
-    # Unpaid bank debt is taken from the score
     return player["coins"] + cargo_value - player["debt"]
 
 
-# Adds one line (name,score) to high_scores.txt.
-# Written by Rizvon Navruzov.
 def save_score(name, score):
     with open("high_scores.txt", "a") as file:
         file.write(f"{name},{score}\n")
 
 
-# Prints the Top 5 merchants from high_scores.txt.
-# Written by Rizvon Navruzov.
 def show_high_scores():
     scores = []
     try:
@@ -262,8 +226,6 @@ def show_high_scores():
         print(f"  {rank}. {name:<12} {score} TJS")
 
 
-# Runs the game: welcome banner, menu loop and final score.
-# Banner and menu loop by Khirman Davlatshoeva. Menu connections and ending by Rizvon Navruzov.
 def main():
     print("=" * 42)
     print("         TAJIKISTAN TRADER")
